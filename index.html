@@ -1,0 +1,5170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖靈宮宮務管理系統 - 點燈與信眾名冊</title>
+  <style>
+    :root {
+      --primary: #8b261d;
+      --primary-dark: #681912;
+      --accent: #c58f36;
+      --bg: #f6f2ea;
+      --card: #ffffff;
+      --border: #e5dccb;
+      --text: #2b211a;
+      --muted: #6b5e54;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    .sync-badge {
+      display: inline-block;
+      font-size: 12px;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+    }
+    .cloud-sync-card {
+      border: 2px solid #1e6091;
+      background: #f4f9ff;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(30, 96, 145, 0.08);
+    }
+    .cloud-sync-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .cloud-sync-head h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #0b3954;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .cloud-sync-status {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e6091;
+    }
+    .cloud-sync-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .cloud-sync-grid input {
+      border-color: #90b4ce;
+      font-size: 14px;
+      padding: 8px 12px;
+    }
+    .cloud-sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-cloud-save {
+      background: #1e6091;
+      color: #fff;
+    }
+    .btn-cloud-save:hover:not(:disabled) {
+      background: #16486e;
+    }
+    .btn-cloud-push {
+      background: #2b9348;
+      color: #fff;
+    }
+    .btn-cloud-push:hover:not(:disabled) {
+      background: #217538;
+    }
+    .btn-cloud-pull {
+      background: #0077b6;
+      color: #fff;
+    }
+    .btn-cloud-pull:hover:not(:disabled) {
+      background: #005a8b;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+    }
+    .panel.active {
+      display: block;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .member-create-card.collapsed {
+      padding-bottom: 12px;
+    }
+    .member-create-card.collapsed .card-title-row {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .member-create-card.collapsed .member-create-body {
+      display: none;
+    }
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin: 0 0 14px;
+    }
+    .card-title-row h2 {
+      margin: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .card-header-with-search {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin: 0 0 14px;
+      background: var(--card);
+      transition: box-shadow 0.15s, border-radius 0.15s;
+    }
+    .card-header-with-search.sticky-active {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      padding: 12px 14px;
+      margin: 0 -14px 14px;
+      border-bottom: 2px solid var(--accent);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 6px 18px rgba(43, 33, 26, 0.14);
+    }
+    .card-header-with-search h2 {
+      margin: 0;
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .btn-collapse-toggle {
+      background: #faf6ee;
+      color: var(--primary);
+      border: 1px solid #d8c7a8;
+      padding: 5px 11px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    .btn-collapse-toggle:hover {
+      background: #efe6d5;
+    }
+    .header-search-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .header-search-inline input[type="text"] {
+      width: 260px;
+      max-width: 100%;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    @media (max-width: 768px) {
+      .header-search-inline {
+        width: 100%;
+        margin-left: 0;
+      }
+      .header-search-inline input[type="text"] {
+        flex: 1 1 200px;
+        width: auto;
+      }
+    }
+    .member-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .member-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .member-row-contact {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1.6fr auto;
+      gap: 12px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 960px) {
+      .member-row-3,
+      .member-row-4,
+      .member-row-contact {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cfc4b2;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(139,38,29,0.12);
+    }
+    .ancestor-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .ancestor-input-row input {
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    .btn-add-mini {
+      background: #efe6d5;
+      color: var(--primary);
+      border: 1px solid #d8c7a8;
+      padding: 8px 11px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .btn-add-mini:hover {
+      background: #e5d7be;
+    }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .ancestor-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff6e5;
+      border: 1px solid var(--accent);
+      color: #5c3b14;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .ancestor-tag button {
+      background: transparent;
+      color: var(--danger);
+      padding: 0 2px;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #faf6ee;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      height: 42px;
+      margin-top: 22px;
+    }
+    @media (max-width: 960px) {
+      .checkbox-inline {
+        margin-top: 0;
+      }
+    }
+    .checkbox-inline input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .checkbox-inline label {
+      cursor: pointer;
+      margin: 0;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-light {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-secondary {
+      background: #f1ebe0;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #e7decb;
+    }
+    .btn-secondary.active-mode {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-view {
+      background: #efe6d5;
+      color: var(--primary);
+      border: 1px solid #d8c7a8;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    .btn-view:hover {
+      background: #e5d7be;
+    }
+    .btn-move {
+      background: #faf6ee;
+      color: var(--text);
+      border: 1px solid #d8c7a8;
+      padding: 5px 8px;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    .btn-move:hover:not(:disabled) {
+      background: #efe6d5;
+      color: var(--primary);
+    }
+    .row-action-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .drag-handle {
+      cursor: grab;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      user-select: none;
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drag-handle:hover {
+      background: #efe6d5;
+      color: var(--primary);
+    }
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+    tr.member-row.dragging {
+      opacity: 0.45;
+      background: #fff6e5;
+    }
+    tr.member-row.drag-over-top td {
+      border-top: 3px solid var(--primary);
+    }
+    tr.member-row.drag-over-bottom td {
+      border-bottom: 3px solid var(--primary);
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #fecaca;
+    }
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 14px;
+    }
+    .btn-danger-solid:hover:not(:disabled) {
+      background: #991b1b;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-block {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .toolbar input, .toolbar select {
+      max-width: 280px;
+    }
+    .batch-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .row-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    .active-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fde8e8;
+      border: 1px solid #f5b7b1;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 720px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #faf6ee;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    tr.group-highlight {
+      background: #fffcf5;
+    }
+    tr.row-checked {
+      background: #fff3f2;
+    }
+    .badge-leader {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .badge-group {
+      display: inline-block;
+      background: #fde8e8;
+      color: var(--primary);
+      border: 1px solid #f5c2c0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .badge-group:hover {
+      background: #fbd3d1;
+      transform: translateY(-1px);
+    }
+    .badge-group.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .member-profile-link {
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: rgba(139, 38, 29, 0.35);
+      text-underline-offset: 3px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .member-profile-link:hover {
+      color: var(--primary-dark);
+      text-decoration-color: var(--primary-dark);
+    }
+    .lamp-birth-year-sub {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .lamp-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .lamp-slot {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #faf6ee;
+    }
+    .lamp-slot.occupied {
+      background: #fff6e5;
+      border-color: var(--accent);
+    }
+    .status-bar {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* 收據資料庫摘要列與列印樣式（放大字體、不鎖定紙張與方向） */
+    .receipt-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .receipt-summary-chip {
+      background: #faf6ee;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .receipt-paper {
+      border: 2px solid var(--accent);
+      background: #fffdf8;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .receipt-paper-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .receipt-paper-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .receipt-meta-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .receipt-meta-line {
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .receipt-items-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+    .receipt-items-table th,
+    .receipt-items-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #eadfc9;
+      vertical-align: middle;
+    }
+    .receipt-items-table th {
+      font-size: 14px;
+    }
+    tr.receipt-addr-header td {
+      background: #f6ede0;
+      color: var(--primary-dark);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-top: 1px solid #decba9;
+      border-bottom: 1px solid #decba9;
+    }
+    .taisui-zodiac-red {
+      color: #dc2626;
+      font-weight: 700;
+    }
+    .receipt-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding-top: 6px;
+    }
+    @media print {
+      body > *:not(#memberModal) {
+        display: none !important;
+      }
+      #memberModal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .modal-card {
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
+      .receipt-paper {
+        border: 1.5px solid #8b261d !important;
+        background: #ffffff !important;
+        padding: 12px 14px !important;
+        margin-bottom: 0 !important;
+        font-size: 15px !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .receipt-paper-title {
+        font-size: 18px !important;
+      }
+      .receipt-meta-sub,
+      .receipt-meta-line,
+      .receipt-items-table,
+      .receipt-items-table th {
+        font-size: 14px !important;
+      }
+      .receipt-items-table th,
+      .receipt-items-table td {
+        padding: 6px 8px !important;
+      }
+      .receipt-total-row {
+        font-size: 17px !important;
+      }
+      tr.receipt-addr-header td {
+        background: #f5efe4 !important;
+        font-size: 14.5px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .taisui-zodiac-red {
+        color: #dc2626 !important;
+        font-weight: 700 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .modal-header,
+      .modal-actions {
+        display: none !important;
+      }
+    }
+
+    /* 家庭點燈整戶卡片樣式 */
+    .family-search-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .family-search-input-wrap {
+      position: relative;
+      flex: 1 1 320px;
+    }
+    .family-search-input-wrap input {
+      padding-right: 36px;
+    }
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #eee4d3;
+      color: var(--muted);
+      border-radius: 999px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      font-size: 12px;
+      line-height: 24px;
+      text-align: center;
+    }
+    .family-group-card {
+      border: 1px solid var(--accent);
+      background: #fffdf8;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .family-row-address {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f6ede0;
+      border: 1px solid #e2d1b5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .family-card-meta-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .lamp-price-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .lamp-price-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #e5dccb;
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .lamp-price-item label {
+      font-size: 13px;
+      color: var(--primary);
+      white-space: nowrap;
+      margin: 0;
+    }
+    .lamp-price-item input {
+      width: 78px;
+      padding: 5px 7px;
+      font-size: 14px;
+    }
+    .family-member-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px;
+      border-bottom: 1px dashed var(--border);
+      min-width: 1010px;
+    }
+    .family-member-row:last-child {
+      border-bottom: none;
+    }
+    .member-cell-name {
+      flex: 0 0 135px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .member-cell-zodiac {
+      flex: 0 0 46px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .member-cell-age {
+      flex: 0 0 78px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .member-cell-ancestor {
+      flex: 0 0 155px;
+      min-width: 0;
+    }
+    .member-cell-lamps {
+      flex: 1 1 auto;
+      min-width: 330px;
+    }
+    .member-cell-amount {
+      flex: 0 0 120px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #faf6ee;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .ancestor-display-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #5c3b14;
+      background: #fff6e5;
+      border: 1px solid #ead5ad;
+      border-radius: 6px;
+      padding: 3px 8px;
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ancestor-hidden-text {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .lamp-checks-wrap {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .lamp-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #faf6ee;
+      border: 1px solid #d5c7b2;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .lamp-check-pill.checked {
+      background: #fde8e8;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .lamp-check-pill.already-lit {
+      background: #fff3cd;
+      border-color: var(--accent);
+      color: #6b4400;
+    }
+    .lamp-check-pill.new-added {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+    .lamp-check-pill.removed-lit {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .lamp-check-pill input {
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .lit-tag {
+      font-size: 11px;
+      background: #f3d58d;
+      color: #5c3b00;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .new-tag {
+      font-size: 11px;
+      background: #16a34a;
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .del-tag {
+      font-size: 11px;
+      background: var(--danger);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 999px;
+      margin-left: 2px;
+    }
+    .save-hint-bar {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .save-hint-bar.ready {
+      color: #15803d;
+      font-weight: 700;
+    }
+    .empty-family-tip {
+      background: #faf6ee;
+      border: 1px dashed #d5c7b2;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    /* 檢視/修改/刪除彈窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--primary);
+    }
+    .modal-close {
+      background: #f1ebe0;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 540px) {
+      .detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .detail-item {
+      background: #faf6ee;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+    }
+    .detail-item.span-2 {
+      grid-column: span 2;
+    }
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+    .detail-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .detail-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .modal-card .member-row-3,
+    .modal-card .member-row-4,
+    .modal-card .member-row-contact {
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .modal-card input[type="text"],
+    .modal-card input[type="tel"],
+    .modal-card input[type="number"],
+    .modal-card select {
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    .modal-card label {
+      font-size: 12px;
+    }
+    .modal-card .checkbox-inline {
+      height: 34px;
+      padding: 6px 10px;
+      margin-top: 19px;
+      font-size: 12px;
+    }
+    @media (max-width: 960px) {
+      .modal-card .checkbox-inline {
+        margin-top: 0;
+      }
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .modal-actions button {
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<div id="temple-auth-lock" style="position:fixed;inset:0;background:rgba(30,20,20,0.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:2147483647;padding:16px;font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;">
+  <div style="background:#fffdf9;border:2px solid #8b1e1e;border-radius:12px;padding:24px 22px;width:100%;max-width:360px;box-shadow:0 18px 42px rgba(0,0,0,0.4);">
+    <div style="font-size:12px;font-weight:700;color:#8b1e1e;letter-spacing:0.5px;margin-bottom:4px;">聖靈宮宮務管理系統</div>
+    <h2 style="margin:0 0 8px;font-size:20px;color:#2b1818;">管理密碼驗證</h2>
+    <p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#5c4b4b;">請輸入管理密碼後再查看信眾名冊與點燈資料。</p>
+
+    <label for="temple-pwd-input" style="display:block;font-size:13px;font-weight:700;color:#2b1818;margin-bottom:6px;">密碼</label>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input id="temple-pwd-input" type="password" placeholder="請輸入管理密碼" autocomplete="current-password"
+        style="flex:1;padding:10px 12px;border:1px solid #cbb8b8;border-radius:8px;font-size:15px;color:#2b1818;background:#ffffff;" />
+      <button type="button" id="temple-pwd-toggle"
+        style="padding:0 12px;border:1px solid #cbb8b8;border-radius:8px;background:#f7efe6;color:#2b1818;font-size:13px;cursor:pointer;">
+        顯示
+      </button>
+    </div>
+
+    <div id="temple-pwd-msg" style="min-height:18px;font-size:13px;color:#b91c1c;margin-bottom:10px;"></div>
+
+    <button type="button" id="temple-pwd-submit"
+      style="width:100%;padding:11px;border:none;border-radius:8px;background:#8b1e1e;color:#ffffff;font-size:15px;font-weight:700;cursor:pointer;">
+      確認解鎖
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 請將下方密碼修改為您自己的管理密碼
+  const REQUIRED_PASSWORD = "16888";
+  const STORAGE_KEY = "shengling_temple_unlocked_session";
+
+  const lockEl = document.getElementById("temple-auth-lock");
+  const inputEl = document.getElementById("temple-pwd-input");
+  const toggleEl = document.getElementById("temple-pwd-toggle");
+  const submitEl = document.getElementById("temple-pwd-submit");
+  const msgEl = document.getElementById("temple-pwd-msg");
+
+  function setUnlockedState(unlocked) {
+    if (unlocked) {
+      sessionStorage.setItem(STORAGE_KEY, "true");
+      lockEl.style.display = "none";
+      msgEl.textContent = "";
+      inputEl.value = "";
+    } else {
+      sessionStorage.removeItem(STORAGE_KEY);
+      lockEl.style.display = "flex";
+      inputEl.value = "";
+      msgEl.textContent = "";
+      setTimeout(() => inputEl.focus(), 50);
+    }
+  }
+
+  function verifyPassword() {
+    if (inputEl.value === REQUIRED_PASSWORD) {
+      setUnlockedState(true);
+    } else {
+      msgEl.textContent = "密碼不正確，請重新輸入。";
+      inputEl.select();
+    }
+  }
+
+  // 供系統內「鎖定畫面」按鈕呼叫
+  window.lockTempleSystem = function () {
+    setUnlockedState(false);
+  };
+
+  toggleEl.addEventListener("click", function () {
+    const isHidden = inputEl.type === "password";
+    inputEl.type = isHidden ? "text" : "password";
+    toggleEl.textContent = isHidden ? "隱藏" : "顯示";
+  });
+
+  submitEl.addEventListener("click", verifyPassword);
+  inputEl.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      verifyPassword();
+    }
+  });
+
+  if (sessionStorage.getItem(STORAGE_KEY) === "true") {
+    lockEl.style.display = "none";
+  } else {
+    setTimeout(() => inputEl.focus(), 50);
+  }
+})();
+</script>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🏮 聖靈宮宮務管理系統</h1>
+        <div class="sync-badge" id="modeBadge">💻 單機瀏覽器模式（本機自動儲存）</div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-light" onclick="exportLampsCsv()">📥 匯出點燈名冊 (CSV)</button>
+        <button class="btn-light" onclick="exportLampsWord()">📄 匯出點燈名冊 (Word)</button>
+        <button class="btn-light" onclick="backupAllJson()">💾 備份全部資料</button>
+        <button class="btn-light" onclick="document.getElementById('restoreFile').click()">📂 還原資料</button>
+        <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreAllJson(event)" />
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="status-bar" id="statusBar">單機模式已就緒，資料自動儲存在此瀏覽器中。</div>
+
+    <section class="cloud-sync-card" id="cloudSyncConsole">
+      <div class="cloud-sync-head">
+        <h2>☁️ Google 試算表雲端同步控制台</h2>
+        <span class="cloud-sync-status" id="cloudSyncStatus">尚未同步</span>
+      </div>
+      <div class="cloud-sync-grid">
+        <div class="form-group">
+          <label for="cloudExecUrl">Apps Script 網頁應用程式網址（/exec）</label>
+          <input
+            id="cloudExecUrl"
+            type="text"
+            value="https://script.google.com/macros/s/AKfycbyYfFFm0v7HtUHLIvdORTvswMlWQKyR4z0Lhnz4LIF53Vp_oEqW9pVqntpz0Jm0-uh6EA/exec"
+            placeholder="https://script.google.com/macros/s/.../exec"
+          />
+        </div>
+        <div class="form-group">
+          <label for="cloudApiKey">雲端存取金鑰</label>
+          <input
+            id="cloudApiKey"
+            type="password"
+            value="16888"
+            placeholder="請輸入與程式碼.gs 相同的 API_KEY"
+          />
+        </div>
+      </div>
+      <div class="cloud-sync-actions">
+        <button type="button" class="btn-cloud-save" id="btnSaveCloudConfig" onclick="saveCloudSyncConfig(true)">💾 儲存雲端設定</button>
+        <button type="button" class="btn-cloud-push" id="btnPushCloudData" onclick="pushStateToCloud()">📤 推送本機資料上雲端</button>
+        <button type="button" class="btn-cloud-pull" id="btnPullCloudData" onclick="pullStateFromCloud()">📥 從雲端拉取最新資料</button>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">今日日期</div>
+        <div class="stat-value" id="statRocDate">--年--月--日</div>
+        <div class="stat-sub" id="statLunarDate">農曆 載入中...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">今年太歲生肖</div>
+        <div class="stat-value" id="statTaiSuiZodiac">--、--</div>
+        <div class="stat-sub" id="statTaiSuiSub">值年太歲生肖資訊</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">明年度太歲生肖</div>
+        <div class="stat-value" id="statNextTaiSuiZodiac">--、--</div>
+        <div class="stat-sub" id="statNextTaiSuiSub">明年度太歲生肖資訊</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="lamps" onclick="switchTab('lamps', this)">🏮 點燈登記與管理</button>
+      <button class="tab-btn" data-tab="members" onclick="switchTab('members', this)">👥 信眾名冊管理</button>
+      <button class="tab-btn" data-tab="wall" onclick="switchTab('wall', this)">✨ 燈牆座位一覽</button>
+      <button class="tab-btn" data-tab="receipts" onclick="switchTab('receipts', this)">🧾 點燈明細收據資料庫</button>
+    </div>
+
+    <div id="tab-lamps" class="panel active">
+      <div class="card">
+        <h2>新增／修改點燈登記（搜尋電話或任一家庭成員，同地址有 2 位以上戶長才分戶，同戶長不同地址不分戶）</h2>
+
+        <div class="family-search-box">
+          <div class="family-search-input-wrap">
+            <input
+              type="text"
+              id="lampFamilySearch"
+              list="familySearchHints"
+              placeholder="輸入電話或家庭內任一成員姓名（例如：0912-345-678、楊桂玉、吳志瑋）..."
+              oninput="onLampFamilySearchInput()"
+              onchange="onLampFamilySearchInput()"
+            />
+            <button type="button" class="clear-search-btn" title="清除搜尋" onclick="clearLampFamilySearch()">×</button>
+            <datalist id="familySearchHints"></datalist>
+          </div>
+          <div class="form-group" style="min-width: 160px;">
+            <label for="lampDate" style="font-size:12px;">登記日期</label>
+            <input type="date" id="lampDate" style="padding:8px 10px;font-size:14px;" />
+          </div>
+          <div class="form-group" style="flex:1 1 180px;">
+            <label for="lampBatchNote" style="font-size:12px;">共同祈福備註（選填）</label>
+            <input type="text" id="lampBatchNote" placeholder="例如：闔家平安、身體健康" style="padding:8px 10px;font-size:14px;" />
+          </div>
+        </div>
+
+        <div id="familyLampResults"></div>
+
+        <div class="save-hint-bar" id="lampSaveHint">請先搜尋家庭並勾選或修改燈別，有變更後才能儲存。</div>
+        <button class="btn-primary btn-block" id="btnSaveCheckedLamps" onclick="handleSaveCheckedLamps()" disabled>儲存點燈變更</button>
+      </div>
+
+      <div class="card">
+        <h2>已點燈名冊</h2>
+        <div class="toolbar">
+          <input type="text" id="lampSearch" placeholder="搜尋燈種、姓名、年次、年紀/生肖或地址..." oninput="renderLamps()" />
+          <select id="lampFilterType" onchange="renderLamps()">
+            <option value="">全部燈種</option>
+            <option value="光明燈">光明燈</option>
+            <option value="太歲燈">太歲燈</option>
+            <option value="解冤親債主">解冤親債主</option>
+            <option value="拔薦祖先">拔薦祖先</option>
+          </select>
+          <div class="batch-actions-bar">
+            <button type="button" class="btn-secondary" id="btnSelectFilteredLamps" onclick="selectFilteredLamps()">全選目前篩選</button>
+            <button type="button" class="btn-secondary" id="btnClearSelectedLamps" onclick="clearSelectedLamps()" disabled>清除勾選</button>
+            <button type="button" class="btn-danger-solid" id="btnBatchDeleteLamps" onclick="handleBatchDeleteLamps()" disabled>🗑️ 批次刪除已勾選（0）</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">
+                  <input type="checkbox" class="row-checkbox" id="lampSelectAllCheckbox" title="全選/取消全選目前列表" onchange="toggleSelectAllFilteredLamps(this.checked)" />
+                </th>
+                <th>燈種</th>
+                <th>姓名（含年次）</th>
+                <th>年紀/生肖</th>
+                <th>地址</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="lampTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-members" class="panel">
+      <div class="card member-create-card" id="memberCreateCard">
+        <div class="card-title-row">
+          <h2>新增信眾資料（支援家族／家庭群組）</h2>
+          <button type="button" class="btn-collapse-toggle" id="btnToggleCreateForm" onclick="toggleCreateMemberForm()">收合表單</button>
+        </div>
+
+        <div class="member-create-body" id="memberCreateBody">
+          <div class="member-row-3">
+            <div class="form-group">
+              <label for="memberName">信眾姓名 *</label>
+              <input type="text" id="memberName" placeholder="請輸入真實姓名" oninput="onMemberNameInput()" />
+            </div>
+            <div class="form-group">
+              <label for="memberTitle">性別 / 稱謂</label>
+              <select id="memberTitle">
+                <option value="信士">男（信士）</option>
+                <option value="信女">女（信女）</option>
+                <option value="商號">公司 / 商號（商號）</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="memberGroup">群組名稱</label>
+              <input type="text" id="memberGroup" list="existingGroups" placeholder="例如：楊桂玉（同群組填相同名稱）" onchange="autoFillGroupContact()" />
+              <datalist id="existingGroups"></datalist>
+            </div>
+          </div>
+
+          <div class="member-row-4">
+            <div class="form-group">
+              <label for="memberSolarBirth">國曆生日（民國）</label>
+              <input type="text" id="memberSolarBirth" placeholder="例如：60/10/10" oninput="onSolarBirthInput()" />
+              <span class="field-hint" id="memberSolarHint">輸入民國生日（如 60/10/10）自動帶出年次、生肖、年紀</span>
+            </div>
+            <div class="form-group">
+              <label for="memberBirthYear">年次（民國或西元）</label>
+              <input type="number" id="memberBirthYear" placeholder="例如：60 或 1971" oninput="onBirthYearInput()" />
+              <span class="field-hint">輸入年次自動帶出年紀與生肖</span>
+            </div>
+            <div class="form-group">
+              <label for="memberZodiac">生肖</label>
+              <select id="memberZodiac" onchange="onZodiacChange()">
+                <option value="">-- 請選擇 --</option>
+                <option value="鼠">鼠</option>
+                <option value="牛">牛</option>
+                <option value="虎">虎</option>
+                <option value="兔">兔</option>
+                <option value="龍">龍</option>
+                <option value="蛇">蛇</option>
+                <option value="馬">馬</option>
+                <option value="羊">羊</option>
+                <option value="猴">猴</option>
+                <option value="雞">雞</option>
+                <option value="狗">狗</option>
+                <option value="豬">豬</option>
+              </select>
+              <span class="field-hint">選生肖後若無年次/年紀會自動推算</span>
+            </div>
+            <div class="form-group">
+              <label for="memberAge">年紀（才）</label>
+              <input type="number" id="memberAge" min="0" max="150" placeholder="例如：55" oninput="onAgeInput()" />
+              <span class="field-hint">輸入年紀自動帶出年次與生肖</span>
+            </div>
+          </div>
+
+          <div class="member-row-contact">
+            <div class="form-group">
+              <label for="memberPhone">聯絡電話</label>
+              <input type="tel" id="memberPhone" placeholder="例如：0912-345-678" />
+            </div>
+            <div class="form-group">
+              <label for="memberAncestorInput">拔薦祖先</label>
+              <div class="ancestor-input-row">
+                <input type="text" id="memberAncestorInput" placeholder="輸入祖先姓名按輸入" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftAncestor('new');}" />
+                <button type="button" class="btn-add-mini" onclick="addDraftAncestor('new')">+輸入</button>
+              </div>
+              <div class="tag-list" id="newAncestorsList"></div>
+            </div>
+            <div class="form-group">
+              <label for="memberAddress">通訊地址（寄送感謝狀/通知用）</label>
+              <input type="text" id="memberAddress" placeholder="請輸入完整地址" />
+            </div>
+            <div class="checkbox-inline">
+              <input type="checkbox" id="memberIsLeader" onchange="onLeaderToggle()" />
+              <label for="memberIsLeader">設為代表</label>
+            </div>
+          </div>
+
+          <button class="btn-primary btn-block" onclick="handleAddMember()">儲存信眾資料</button>
+        </div>
+      </div>
+
+      <div class="card" id="memberRosterCard">
+        <div class="card-header-with-search" id="rosterSearchHeader">
+          <h2>信眾名冊總表（可拖曳「⋮⋮」或按「▲／▼」調整順序，自動儲存）</h2>
+          <div class="header-search-inline">
+            <input type="text" id="memberSearch" placeholder="搜尋姓名、群組名稱、拔薦祖先、電話或地址..." oninput="onSearchInput(true)" onchange="onSearchInput(true)" />
+            <span class="active-filter-pill" id="activeGroupPill" style="display:none;"></span>
+            <button type="button" class="btn-secondary" onclick="repairGroupLeaders()">🔧 校正代表人</button>
+            <button type="button" class="btn-secondary" id="btnShowAllMembers" onclick="toggleShowAllMembers()">顯示全部</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40px;" title="拖曳調整順序">排序</th>
+                <th>群組</th>
+                <th>姓名</th>
+                <th>稱謂</th>
+                <th>年次</th>
+                <th>年紀</th>
+                <th>生肖</th>
+                <th>祖先</th>
+                <th>聯絡電話</th>
+                <th>地址</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="memberTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-wall" class="panel">
+      <div class="card">
+        <h2>燈牆座位一覽</h2>
+        <div class="lamp-wall" id="lampWallGrid"></div>
+      </div>
+    </div>
+
+    <div id="tab-receipts" class="panel">
+      <div class="card">
+        <h2>🧾 點燈明細收據資料庫</h2>
+        <div class="receipt-summary-bar" id="receiptSummaryBar"></div>
+        <div class="toolbar">
+          <input type="text" id="receiptSearch" placeholder="搜尋收據編號、姓名、年次、地址或備註..." oninput="renderReceipts()" />
+          <input type="date" id="receiptFilterDate" onchange="renderReceipts()" title="依登記日期篩選" />
+          <button type="button" class="btn-secondary" onclick="clearReceiptFilters()">清除篩選</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>收據編號</th>
+                <th>登記日期</th>
+                <th>戶長 / 家庭群組</th>
+                <th>地址</th>
+                <th>點燈項目摘要</th>
+                <th>總金額</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="receiptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 信眾檢視 / 修改 / 刪除 / 收據列印彈窗 -->
+  <div class="modal-backdrop" id="memberModal" onclick="if(event.target === this) closeMemberModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="memberModalTitle">信眾資料詳情</h3>
+        <button class="modal-close" onclick="closeMemberModal()">✕ 關閉</button>
+      </div>
+      <div id="memberModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'shengling_temple_system_v1';
+    const CLOUD_CONFIG_KEY = 'shengling_cloud_sync_config_v1';
+    const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyYfFFm0v7HtUHLIvdORTvswMlWQKyR4z0Lhnz4LIF53Vp_oEqW9pVqntpz0Jm0-uh6EA/exec';
+    const DEFAULT_CLOUD_KEY = '16888';
+    const BATCH_IMPORT_V2_KEY = 'BATCH_IMPORT_FAMILIES_20261206_V1';
+    const ZODIACS = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
+    const EARTHLY_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+    const LAMP_TYPES = ['光明燈', '太歲燈', '解冤親債主', '拔薦祖先'];
+    const DEFAULT_LAMP_PRICES = {
+      '光明燈': 600,
+      '太歲燈': 600,
+      '解冤親債主': 800,
+      '拔薦祖先': 1000
+    };
+
+    const BATCH_IMPORT_MEMBERS = [
+      { id: 'M_YANG_01', name: '楊桂玉', title: '信女', groupName: '楊桂玉', isLeader: true, solarBirth: '', birthYearText: '民國33年', age: 83, zodiac: '猴', phone: '', ancestors: ['楊江松', '楊謝燕'], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_YANG_02', name: '吳淑凌', title: '信女', groupName: '楊桂玉', isLeader: false, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_YANG_03', name: '梁志華', title: '信士', groupName: '楊桂玉', isLeader: false, solarBirth: '', birthYearText: '民國53年', age: 63, zodiac: '龍', phone: '', ancestors: [], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_YANG_04', name: '胡素絃', title: '信女', groupName: '楊桂玉', isLeader: false, solarBirth: '', birthYearText: '民國55年', age: 61, zodiac: '馬', phone: '', ancestors: [], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_YANG_05', name: '吳志瑋', title: '信士', groupName: '楊桂玉', isLeader: false, solarBirth: '', birthYearText: '民國63年', age: 53, zodiac: '虎', phone: '', ancestors: ['吳成家'], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_YANG_06', name: '吳芷靖', title: '信女', groupName: '楊桂玉', isLeader: false, solarBirth: '', birthYearText: '民國94年', age: 22, zodiac: '雞', phone: '', ancestors: [], address: '台北市萬大路486巷59弄29號4樓' },
+      { id: 'M_WANG_LIAO_01', name: '王廖淑媛', title: '信女', groupName: '王廖淑媛', isLeader: true, solarBirth: '', birthYearText: '民國27年', age: 89, zodiac: '虎', phone: '', ancestors: [], address: '新北市永和區永和路一段40號10樓' },
+      { id: 'M_WANG_MIN_01', name: '王宇承', title: '信士', groupName: '王宇承', isLeader: true, solarBirth: '', birthYearText: '民國50年', age: 66, zodiac: '牛', phone: '', ancestors: ['王茂杞'], address: '新北市板橋區民生路一段7-1號14樓' },
+      { id: 'M_WANG_MIN_02', name: '李素茵', title: '信女', groupName: '王宇承', isLeader: false, solarBirth: '', birthYearText: '民國49年', age: 67, zodiac: '鼠', phone: '', ancestors: ['李清根'], address: '新北市板橋區民生路一段7-1號14樓' },
+      { id: 'M_WANG_MIN_03', name: '王品超', title: '信士', groupName: '王宇承', isLeader: false, solarBirth: '', birthYearText: '民國83年', age: 33, zodiac: '狗', phone: '', ancestors: [], address: '新北市板橋區民生路一段7-1號14樓' },
+      { id: 'M_LI_CHEN_01', name: '李陳阿玉', title: '信女', groupName: '李陳阿玉', isLeader: true, solarBirth: '', birthYearText: '民國21年', age: 95, zodiac: '猴', phone: '', ancestors: [], address: '新北市新店區中央四街36號6樓' },
+      { id: 'M_WU_TX_01', name: '吳適煌', title: '信士', groupName: '吳適煌', isLeader: true, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '77377國德州湯保市博恩春天路12522號' },
+      { id: 'M_WU_TX_02', name: '李美雀', title: '信女', groupName: '吳適煌', isLeader: false, solarBirth: '', birthYearText: '民國63年', age: 53, zodiac: '虎', phone: '', ancestors: [], address: '77377國德州湯保市博恩春天路12522號' },
+      { id: 'M_WU_TX_03', name: '吳書晏', title: '信女', groupName: '吳適煌', isLeader: false, solarBirth: '', birthYearText: '民國106年', age: 10, zodiac: '雞', phone: '', ancestors: [], address: '77377國德州湯保市博恩春天路12522號' },
+      { id: 'M_DAGUAN_01', name: '素茵果菜行', title: '信士', groupName: '大觀路果菜商號', isLeader: true, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷124號,126號,126-2號' },
+      { id: 'M_DAGUAN_02', name: '禾木果菜行', title: '信士', groupName: '大觀路果菜商號', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷124號,126號,126-2號' },
+      { id: 'M_DAGUAN_03', name: '禾豐果菜行', title: '信士', groupName: '大觀路果菜商號', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷124號,126號,126-2號' },
+      { id: 'M_DAGUAN_04', name: '菜霸子農產行', title: '信士', groupName: '大觀路果菜商號', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷124號,126號,126-2號' },
+      { id: 'M_LI_SU_CHUN_01', name: '李素春', title: '信女', groupName: '李素春', isLeader: true, solarBirth: '', birthYearText: '民國52年', age: 64, zodiac: '兔', phone: '', ancestors: [], address: '新北市新店區中央路173號10樓之3' },
+      { id: 'M_YANG_SHIH_01', name: '楊宜勳', title: '信士', groupName: '楊宜勳', isLeader: true, solarBirth: '', birthYearText: '民國58年', age: 58, zodiac: '雞', phone: '', ancestors: [], address: '彰化市實踐路192號' },
+      { id: 'M_YANG_SHIH_02', name: '楊美麗', title: '信女', groupName: '楊宜勳', isLeader: false, solarBirth: '', birthYearText: '民國60年', age: 56, zodiac: '豬', phone: '', ancestors: [], address: '彰化市實踐路192號' },
+      { id: 'M_YANG_HEMEI_01', name: '楊雁宇', title: '信士', groupName: '楊雁宇', isLeader: true, solarBirth: '', birthYearText: '民國82年', age: 34, zodiac: '雞', phone: '', ancestors: [], address: '彰化市和美鎮東發路250巷26號' },
+      { id: 'M_YANG_TAICHUNG_01', name: '楊雁庭', title: '信女', groupName: '楊雁庭', isLeader: true, solarBirth: '', birthYearText: '民國82年', age: 34, zodiac: '雞', phone: '', ancestors: [], address: '台中市北區青島東街43號7樓之3' },
+      { id: 'M_YANG_TAINAN_01', name: '楊易寰', title: '信士', groupName: '楊易寰', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台南市安南區安富二街90號11樓之5' },
+      { id: 'M_YANG_TAINAN_02', name: '李可心', title: '信女', groupName: '楊宜勳', isLeader: false, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台南市安南區安富二街90號11樓之5' },
+      { id: 'M_YANG_HEMEI_02', name: '陳英慈', title: '信女', groupName: '楊雁宇', isLeader: false, solarBirth: '', birthYearText: '民國89年', age: 27, zodiac: '龍', phone: '', ancestors: [], address: '彰化市和美鎮東發路250巷26號' },
+
+      // 第1戶：戶長 王辰豪
+      { id: 'M_WANG_CH_01', name: '王辰豪', title: '信士', groupName: '王辰豪', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '新北市蘆洲區光榮路120巷31號' },
+      { id: 'M_WANG_CH_02', name: '王伯誠', title: '信士', groupName: '王辰豪', isLeader: false, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '新北市三重區三賢街61號8樓' },
+      { id: 'M_WANG_CH_03', name: '方若安', title: '信女', groupName: '王辰豪', isLeader: false, solarBirth: '', birthYearText: '民國85年', age: 31, zodiac: '鼠', phone: '', ancestors: [], address: '台北市萬華區長順街107巷6號4樓' },
+
+      // 第2戶：戶長 梁志安
+      { id: 'M_LIANG_ZA_01', name: '李小慧', title: '信女', groupName: '梁志安', isLeader: false, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '香港九龍灣麗晶花園16座7樓H室' },
+      { id: 'M_LIANG_ZA_02', name: '蔡兆德', title: '信士', groupName: '梁志安', isLeader: false, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '香港九龍灣麗晶花園16座7樓H室' },
+      { id: 'M_LIANG_ZA_03', name: '梁志安', title: '信士', groupName: '梁志安', isLeader: true, solarBirth: '', birthYearText: '民國55年', age: 61, zodiac: '馬', phone: '', ancestors: [], address: '香港新界天水圍天晴邨晴碧樓3-721室' },
+
+      // 第3戶：戶長 李素真
+      { id: 'M_LI_SZ_01', name: '李素真', title: '信女', groupName: '李素真', isLeader: true, solarBirth: '', birthYearText: '民國45年', age: 71, zodiac: '猴', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
+      { id: 'M_LI_SZ_02', name: '林勝敏', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國43年', age: 73, zodiac: '馬', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
+      { id: 'M_LI_SZ_03', name: '林雅慧', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國78年', age: 38, zodiac: '蛇', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
+      { id: 'M_LI_SZ_04', name: '林楦淇', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國71年', age: 45, zodiac: '狗', phone: '', ancestors: [], address: '台中市南屯區五權西路二段692巷6號9樓之5' },
+      { id: 'M_LI_SZ_05', name: '嚴子彥', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國69年', age: 47, zodiac: '猴', phone: '', ancestors: [], address: '台中市南屯區五權西路二段692巷6號9樓之5' },
+      { id: 'M_LI_SZ_06', name: '嚴芮芊', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國104年', age: 12, zodiac: '羊', phone: '', ancestors: [], address: '台中市南屯區五權西路二段692巷6號9樓之5' },
+      { id: 'M_LI_SZ_07', name: '嚴晨睿', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國106年', age: 10, zodiac: '雞', phone: '', ancestors: [], address: '台中市南屯區五權西路二段692巷6號9樓之5' },
+      { id: 'M_LI_SZ_08', name: '曾筠淮', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國70年', age: 46, zodiac: '雞', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
+      { id: 'M_LI_SZ_09', name: '林雅婷', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國73年', age: 43, zodiac: '鼠', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
+      { id: 'M_LI_SZ_10', name: '曾禹棋', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國111年', age: 5, zodiac: '虎', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
+
+      // 第4戶：戶長 康巧薇
+      { id: 'M_KANG_QW_01', name: '江孟庭', title: '信女', groupName: '康巧薇', isLeader: false, solarBirth: '', birthYearText: '民國62年', age: 54, zodiac: '牛', phone: '', ancestors: [], address: '新北市樹林區長壽街28巷15號1樓' },
+      { id: 'M_KANG_QW_02', name: '康巧薇', title: '信女', groupName: '康巧薇', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台北市北投區中央北路三段92巷5號4樓' },
+
+      // 第5戶：戶長 陳璵安
+      { id: 'M_CHEN_YA_01', name: '陳璵安', title: '信女', groupName: '陳璵安', isLeader: true, solarBirth: '', birthYearText: '民國52年', age: 64, zodiac: '兔', phone: '', ancestors: [], address: '新北市板橋區民生路一段27號1樓' },
+      { id: 'M_CHEN_YA_02', name: '郭泰延', title: '信士', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國81年', age: 35, zodiac: '猴', phone: '', ancestors: [], address: '新北市板橋區民生路一段27號1樓' },
+      { id: 'M_CHEN_YA_03', name: '楊錦', title: '信女', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國28年', age: 88, zodiac: '兔', phone: '', ancestors: [], address: '新北市板橋區民生路一段9號1樓' },
+      { id: 'M_CHEN_YA_04', name: '郭芯喬', title: '信女', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國79年', age: 37, zodiac: '馬', phone: '', ancestors: [], address: '新北市板橋區民生路一段9號1樓' },
+
+      // 第6戶：戶長 連玉琴
+      { id: 'M_LIAN_YQ_01', name: '連玉琴', title: '信女', groupName: '連玉琴', isLeader: true, solarBirth: '', birthYearText: '民國60年', age: 56, zodiac: '豬', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄9-3號4樓' },
+      { id: 'M_LIAN_YQ_02', name: '王雅柔', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國87年', age: 29, zodiac: '虎', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄9-3號4樓' },
+      { id: 'M_LIAN_YQ_03', name: '王怡淳', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國85年', age: 31, zodiac: '鼠', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄5-3號4樓' },
+      { id: 'M_LIAN_YQ_04', name: '吳甄品', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國107年', age: 9, zodiac: '狗', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄5-3號4樓' },
+
+      // 第7戶：戶長 王建甫
+      { id: 'M_WANG_JF_01', name: '王建甫', title: '信士', groupName: '王建甫', isLeader: true, solarBirth: '', birthYearText: '民國74年', age: 42, zodiac: '牛', phone: '', ancestors: ['王家祖先'], address: '新北市中和區中原二街75號2樓' },
+      { id: 'M_WANG_JF_02', name: '黃宥嫺', title: '信女', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國72年', age: 44, zodiac: '豬', phone: '', ancestors: ['黃伯曜'], address: '新北市中和區中原二街75號2樓' },
+      { id: 'M_WANG_JF_03', name: '王秉豪', title: '信士', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國100年', age: 16, zodiac: '兔', phone: '', ancestors: [], address: '新北市中和區中原二街75號2樓' },
+      { id: 'M_WANG_JF_04', name: '王子淇', title: '信女', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國101年', age: 15, zodiac: '龍', phone: '', ancestors: [], address: '新北市中和區中原二街75號2樓' },
+      { id: 'M_WANG_JF_05', name: '張麗玉', title: '信女', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國43年', age: 73, zodiac: '馬', phone: '', ancestors: [], address: '雲林縣斗南鎮義德路52號' },
+      { id: 'M_WANG_JF_06', name: '菜霸子股份有限公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國96年', age: 20, zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
+      { id: 'M_WANG_JF_07', name: '宏鑫國際投資有公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
+      { id: 'M_WANG_JF_08', name: '三甫國際有限公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
+
+      // 第8戶：戶長 胡安安
+      { id: 'M_HU_AA_01', name: '胡黃美惠', title: '信女', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國31年', age: 85, zodiac: '馬', phone: '', ancestors: [], address: '嘉義縣朴子市新庄里41號' },
+      { id: 'M_HU_AA_02', name: '胡基旺', title: '信士', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國53年', age: 63, zodiac: '龍', phone: '', ancestors: ['胡水武'], address: '嘉義縣朴子市新庄里41號' },
+      { id: 'M_HU_AA_03', name: '胡安安', title: '信女', groupName: '胡安安', isLeader: true, solarBirth: '', birthYearText: '民國60年', age: 56, zodiac: '豬', phone: '', ancestors: [], address: '新北市五股區水碓一路29號' },
+      { id: 'M_HU_AA_04', name: '翁佳稜', title: '信女', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國81年', age: 35, zodiac: '猴', phone: '', ancestors: [], address: '新北市五股區水碓一路29號' },
+      { id: 'M_HU_AA_05', name: '翁勝賢', title: '信士', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國88年', age: 28, zodiac: '兔', phone: '', ancestors: [], address: '新北市五股區水碓一路29號' },
+      { id: 'M_HU_AA_06', name: '翁嘉均', title: '信士', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國83年', age: 33, zodiac: '狗', phone: '', ancestors: [], address: '新北市新莊區新北大道3段61號20樓' }
+    ];
+
+    let state = {
+      members: [],
+      lamps: [],
+      receipts: [],
+      lampPrices: { ...DEFAULT_LAMP_PRICES },
+      seededBatchImport: false,
+      batchImportPacks: [],
+      customMemberOrder: false,
+      deletedMemberIds: []
+    };
+    let activeMemberId = null;
+    let expandedGroupName = '';
+    let isShowAllMembers = false;
+    let isCreateFormCollapsed = false;
+    let isCreateFormManuallyLocked = false;
+    let newDraftAncestors = [];
+    let editDraftAncestors = [];
+    let memberDraftLampSets = {};
+    let selectedLampIds = new Set();
+    let draggedMemberId = null;
+
+    function setCloudSyncStatus(text, isError = false) {
+      const el = document.getElementById('cloudSyncStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.style.color = isError ? '#b91c1c' : '#1e6091';
+    }
+
+    function loadCloudSyncConfig() {
+      const urlInput = document.getElementById('cloudExecUrl');
+      const keyInput = document.getElementById('cloudApiKey');
+      let cfg = { url: DEFAULT_CLOUD_URL, key: DEFAULT_CLOUD_KEY };
+      try {
+        const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.url && String(parsed.url).trim()) cfg.url = String(parsed.url).trim();
+            if (parsed.key !== undefined && parsed.key !== null) cfg.key = String(parsed.key).trim();
+          }
+        }
+      } catch (e) {}
+
+      if (urlInput) urlInput.value = cfg.url;
+      if (keyInput) keyInput.value = cfg.key;
+      return cfg;
+    }
+
+    function saveCloudSyncConfig(showMessage = true) {
+      const urlInput = document.getElementById('cloudExecUrl');
+      const keyInput = document.getElementById('cloudApiKey');
+      const url = (urlInput?.value || '').trim();
+      const key = (keyInput?.value || '').trim();
+
+      if (!url || !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(url)) {
+        setCloudSyncStatus('請輸入以 /exec 結尾的 Google Apps Script 網址', true);
+        if (showMessage) alert('請輸入正確的 Apps Script 網頁應用程式網址（結尾須為 /exec）。');
+        return null;
+      }
+      if (!key) {
+        setCloudSyncStatus('請輸入雲端存取金鑰', true);
+        if (showMessage) alert('請輸入雲端存取金鑰（需與程式碼.gs 的 API_KEY 一致）。');
+        return null;
+      }
+
+      try {
+        localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({ url, key }));
+      } catch (e) {}
+
+      setCloudSyncStatus('已儲存雲端設定');
+      if (showMessage) {
+        setStatus('已儲存 Google 試算表雲端同步設定。');
+      }
+      return { url, key };
+    }
+
+    async function pushStateToCloud() {
+      const cfg = saveCloudSyncConfig(false);
+      if (!cfg) {
+        alert('請先確認 Apps Script（/exec）網址與雲端存取金鑰皆已正確填寫。');
+        return;
+      }
+
+      setCloudSyncStatus('正在推送本機資料上雲端...');
+      setStatus('正在將信眾名冊、點燈紀錄與收據資料推送至 Google 試算表...');
+
+      const memberCount = Array.isArray(state.members) ? state.members.length : 0;
+      const lampCount = Array.isArray(state.lamps) ? state.lamps.length : 0;
+      const receiptCount = Array.isArray(state.receipts) ? state.receipts.length : 0;
+      const summaryText = `信眾 ${memberCount} 筆、點燈 ${lampCount} 筆、收據 ${receiptCount} 筆`;
+
+      const payload = {
+        action: 'push_local_state',
+        key: cfg.key,
+        summary: summaryText,
+        data: {
+          ...state,
+          syncedAt: new Date().toISOString()
+        }
+      };
+
+      try {
+        const res = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let result = null;
+        try {
+          result = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error(text.slice(0, 180) || '後端回應格式非 JSON');
+        }
+
+        if (!result || !result.ok) {
+          const errMsg = result?.error || `HTTP ${res.status}`;
+          setCloudSyncStatus('推送失敗：' + errMsg, true);
+          setStatus('雲端推送失敗：' + errMsg);
+          return;
+        }
+
+        const timeLabel = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        setCloudSyncStatus(`已同步上雲端（${timeLabel}）`);
+        setStatus(`已成功推送本機資料上雲端（${summaryText}）。`);
+      } catch (err) {
+        const errMsg = err?.message || String(err);
+        setCloudSyncStatus('推送失敗：' + errMsg, true);
+        setStatus('雲端推送發生錯誤：' + errMsg);
+      }
+    }
+
+    async function pullStateFromCloud() {
+      const cfg = saveCloudSyncConfig(false);
+      if (!cfg) {
+        alert('請先確認 Apps Script（/exec）網址與雲端存取金鑰皆已正確填寫。');
+        return;
+      }
+
+      setCloudSyncStatus('正在從雲端拉取最新資料...');
+      setStatus('正在從 Google 試算表拉取最新資料...');
+
+      try {
+        const endpoint = `${cfg.url}?key=${encodeURIComponent(cfg.key)}`;
+        const res = await fetch(endpoint, { method: 'GET' });
+        const text = await res.text();
+        let result = null;
+        try {
+          result = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error(text.slice(0, 180) || '後端回應格式非 JSON');
+        }
+
+        if (!result || !result.ok) {
+          const errMsg = result?.error || `HTTP ${res.status}`;
+          setCloudSyncStatus('拉取失敗：' + errMsg, true);
+          setStatus('從雲端拉取失敗：' + errMsg);
+          return;
+        }
+
+        if (result.empty || !result.data || !Array.isArray(result.data.members) || !Array.isArray(result.data.lamps)) {
+          setCloudSyncStatus('雲端目前尚無完整資料');
+          setStatus('雲端試算表目前尚無可還原的完整狀態資料。');
+          return;
+        }
+
+        const cloudData = result.data;
+        state = {
+          members: cloudData.members.map(m => ({
+            ...m,
+            ancestors: normalizeAncestors(m.ancestors)
+          })),
+          lamps: cloudData.lamps,
+          receipts: normalizeReceipts(cloudData.receipts),
+          lampPrices: normalizeLampPrices(cloudData.lampPrices),
+          seededBatchImport: true,
+          batchImportPacks: Array.isArray(cloudData.batchImportPacks) ? cloudData.batchImportPacks.slice() : ['BATCH_IMPORT_V1', BATCH_IMPORT_V2_KEY],
+          customMemberOrder: Boolean(cloudData.customMemberOrder),
+          deletedMemberIds: Array.isArray(cloudData.deletedMemberIds) ? cloudData.deletedMemberIds.slice() : []
+        };
+
+        selectedLampIds.clear();
+        memberDraftLampSets = {};
+        expandedGroupName = '';
+        isShowAllMembers = false;
+        updateRosterControlsUI();
+        saveLocal();
+        refreshAll();
+
+        const timeLabel = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        setCloudSyncStatus(`已從雲端拉取更新（${timeLabel}）`);
+        setStatus(`已從 Google 試算表拉取最新資料（共 ${state.members.length} 筆信眾、${state.lamps.length} 筆點燈、${state.receipts.length} 筆收據）。`);
+      } catch (err) {
+        const errMsg = err?.message || String(err);
+        setCloudSyncStatus('拉取失敗：' + errMsg, true);
+        setStatus('從雲端拉取發生錯誤：' + errMsg);
+      }
+    }
+
+    function scrollToTop() {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+
+    function normalizeSearchText(val) {
+      return String(val ?? '')
+        .toLowerCase()
+        .replace(/\u3000/g, ' ')
+        .replace(/臺/g, '台')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function syncStickySearchHeader() {
+      const headerEl = document.getElementById('rosterSearchHeader');
+      if (!headerEl) return;
+      const q = normalizeSearchText(document.getElementById('memberSearch')?.value || '');
+      const shouldStick = Boolean(q) || Boolean(expandedGroupName) || isShowAllMembers;
+      headerEl.classList.toggle('sticky-active', shouldStick);
+    }
+
+    function applyCreateFormVisualState() {
+      const card = document.getElementById('memberCreateCard');
+      const btn = document.getElementById('btnToggleCreateForm');
+      if (card) {
+        card.classList.toggle('collapsed', isCreateFormCollapsed);
+      }
+      if (btn) {
+        btn.textContent = isCreateFormCollapsed ? '展開新增表單' : '收合表單';
+      }
+      syncStickySearchHeader();
+    }
+
+    function toggleCreateMemberForm() {
+      if (!isCreateFormCollapsed) {
+        isCreateFormCollapsed = true;
+        isCreateFormManuallyLocked = true;
+      } else {
+        isCreateFormCollapsed = false;
+        isCreateFormManuallyLocked = false;
+      }
+      applyCreateFormVisualState();
+    }
+
+    function normalizeLampPrices(rawPrices) {
+      const merged = { ...DEFAULT_LAMP_PRICES };
+      if (rawPrices && typeof rawPrices === 'object') {
+        LAMP_TYPES.forEach(type => {
+          const val = Number(rawPrices[type]);
+          if (Number.isFinite(val) && val >= 0) {
+            merged[type] = val;
+          }
+        });
+      }
+      return merged;
+    }
+
+    function normalizeReceipts(rawReceipts) {
+      if (!Array.isArray(rawReceipts)) return [];
+      return rawReceipts.map((r, idx) => ({
+        id: r.id || ('RCP_' + Date.now() + '_' + idx),
+        receiptNo: String(r.receiptNo || '').trim() || `R-${String(idx + 1).padStart(4, '0')}`,
+        registerDate: String(r.registerDate || '').trim() || new Date().toISOString().slice(0, 10),
+        familyLabel: String(r.familyLabel || '').trim() || '未命名家庭',
+        address: String(r.address || '').trim() || '未填寫地址',
+        note: String(r.note || '').trim(),
+        items: Array.isArray(r.items) ? r.items : [],
+        totalAmount: Number(r.totalAmount) || 0,
+        createdAt: r.createdAt || new Date().toISOString()
+      }));
+    }
+
+    function generateNextReceiptNo(registerDate) {
+      const cleanDate = String(registerDate || '').replace(/[^0-9]/g, '') || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const prefix = `R-${cleanDate}-`;
+      let maxSeq = 0;
+      (state.receipts || []).forEach(r => {
+        if (String(r.receiptNo || '').startsWith(prefix)) {
+          const seq = parseInt(String(r.receiptNo).slice(prefix.length), 10);
+          if (!Number.isNaN(seq) && seq > maxSeq) maxSeq = seq;
+        }
+      });
+      return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+    }
+
+    function getBatchOrderIndex(item) {
+      const idx = BATCH_IMPORT_MEMBERS.findIndex(b =>
+        (b.id && item.id && b.id === item.id) ||
+        (String(b.name || '').trim() === String(item.name || '').trim() &&
+         String(b.address || '').trim() === String(item.address || '').trim())
+      );
+      return idx === -1 ? Number.MAX_SAFE_INTEGER : idx;
+    }
+
+    function isMemberMarkedDeleted(item) {
+      const deletedSet = new Set((state.deletedMemberIds || []).map(x => String(x || '').trim()).filter(Boolean));
+      if (!deletedSet.size) return false;
+      if (item.id && deletedSet.has(String(item.id).trim())) return true;
+      const compositeKey = `${String(item.name || '').trim()}__${String(item.address || '').trim()}`;
+      return deletedSet.has(compositeKey);
+    }
+
+    function markMemberAsDeleted(member) {
+      if (!Array.isArray(state.deletedMemberIds)) {
+        state.deletedMemberIds = [];
+      }
+      const idVal = String(member?.id || '').trim();
+      const compositeKey = `${String(member?.name || '').trim()}__${String(member?.address || '').trim()}`;
+      if (idVal && !state.deletedMemberIds.includes(idVal)) {
+        state.deletedMemberIds.push(idVal);
+      }
+      if (compositeKey !== '__' && !state.deletedMemberIds.includes(compositeKey)) {
+        state.deletedMemberIds.push(compositeKey);
+      }
+    }
+
+    function repairGroupLeaders(showFeedback = true) {
+      const groupsMap = new Map();
+      state.members.forEach(m => {
+        const gKey = normalizeSearchText(m.groupName);
+        if (!gKey) return;
+        if (!groupsMap.has(gKey)) groupsMap.set(gKey, []);
+        groupsMap.get(gKey).push(m);
+      });
+
+      let fixedCount = 0;
+      groupsMap.forEach((list, gKey) => {
+        const exactHead = list.find(m => normalizeSearchText(m.name) === gKey);
+        const existingLeader = list.find(m => Boolean(m.isLeader));
+        const chosen = exactHead || existingLeader || list[0];
+
+        list.forEach(m => {
+          const shouldBeLeader = chosen && m.id === chosen.id;
+          if (Boolean(m.isLeader) !== shouldBeLeader) {
+            m.isLeader = shouldBeLeader;
+            fixedCount++;
+          }
+        });
+      });
+
+      if (fixedCount > 0 || showFeedback) {
+        saveLocal();
+        updateRosterControlsUI();
+        renderMembers();
+        if (showFeedback) {
+          setStatus(fixedCount > 0
+            ? `已校正 ${fixedCount} 筆群組代表人設定，並自動儲存。`
+            : '所有群組代表人設定皆已一致。');
+        }
+      }
+      return fixedCount;
+    }
+
+    function ensureBatchMembersImported() {
+      if (!Array.isArray(state.batchImportPacks)) {
+        state.batchImportPacks = [];
+      }
+      if (state.batchImportPacks.includes(BATCH_IMPORT_V2_KEY)) {
+        state.seededBatchImport = true;
+        return 0;
+      }
+
+      let addedCount = 0;
+      BATCH_IMPORT_MEMBERS.forEach(item => {
+        if (isMemberMarkedDeleted(item)) return;
+        const exists = state.members.some(m =>
+          (item.id && m.id === item.id) ||
+          (String(m.name || '').trim() === item.name &&
+           String(m.address || '').trim() === item.address)
+        );
+        if (!exists) {
+          state.members.push({
+            ...item,
+            id: item.id,
+            ancestors: normalizeAncestors(item.ancestors)
+          });
+          addedCount++;
+        }
+      });
+
+      state.batchImportPacks.push(BATCH_IMPORT_V2_KEY);
+      state.seededBatchImport = true;
+      return addedCount;
+    }
+
+    function getExistingLampTypesForMember(member) {
+      const existingSet = new Set();
+      const mName = String(member.name || '').trim();
+      const mAddr = String(member.address || '').trim();
+      const ownAncestors = normalizeAncestors(member.ancestors);
+
+      state.lamps.forEach(l => {
+        const lType = String(l.lampType || '').trim();
+        const lName = String(l.name || '').trim();
+        const lNote = String(l.note || '').trim();
+        const lAddr = String(l.address || '').trim();
+        if (!lType) return;
+
+        if (lType === '拔薦祖先') {
+          const isYangShangMatch = mName && lNote.includes(`陽上：${mName}`);
+          const isAncestorMatch = ownAncestors.length > 0 && ownAncestors.includes(lName) && (!mAddr || !lAddr || mAddr === lAddr);
+          if (isYangShangMatch || isAncestorMatch) {
+            existingSet.add('拔薦祖先');
+          }
+        } else {
+          if (mName && lName === mName) {
+            if (!mAddr || !lAddr || mAddr === lAddr) {
+              existingSet.add(lType);
+            }
+          }
+        }
+      });
+
+      return existingSet;
+    }
+
+    function getDraftLampSetForMember(member) {
+      if (!memberDraftLampSets[member.id]) {
+        memberDraftLampSets[member.id] = new Set(getExistingLampTypesForMember(member));
+      }
+      return memberDraftLampSets[member.id];
+    }
+
+    function getMemberLampDiff(member) {
+      const existing = getExistingLampTypesForMember(member);
+      const current = getDraftLampSetForMember(member);
+      const added = new Set([...current].filter(t => !existing.has(t)));
+      const removed = new Set([...existing].filter(t => !current.has(t)));
+      const hasChange = added.size > 0 || removed.size > 0;
+      return { existing, current, added, removed, hasChange };
+    }
+
+    function normalizeAncestors(ancestors) {
+      if (!Array.isArray(ancestors)) return [];
+      return ancestors.map(x => String(x || '').trim()).filter(Boolean);
+    }
+
+    function renderAncestorTags(list, containerId, mode) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (!list.length) {
+        container.innerHTML = '<span class="field-hint">尚未輸入祖先姓名</span>';
+        return;
+      }
+      container.innerHTML = list.map((name, index) => `
+        <span class="ancestor-tag">
+          ${esc(name)}
+          <button type="button" title="移除" onclick="removeDraftAncestor('${mode}', ${index})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addDraftAncestor(mode) {
+      const isEdit = mode === 'edit';
+      const inputEl = document.getElementById(isEdit ? 'editAncestorInput' : 'memberAncestorInput');
+      if (!inputEl) return;
+      const val = inputEl.value.trim();
+      if (!val) return;
+
+      const names = val.split(/[、,，.．]+/).map(s => s.trim()).filter(Boolean);
+      const targetList = isEdit ? editDraftAncestors : newDraftAncestors;
+      names.forEach(n => {
+        if (!targetList.includes(n)) targetList.push(n);
+      });
+
+      inputEl.value = '';
+      renderAncestorTags(targetList, isEdit ? 'editAncestorsList' : 'newAncestorsList', mode);
+    }
+
+    function removeDraftAncestor(mode, index) {
+      const isEdit = mode === 'edit';
+      const targetList = isEdit ? editDraftAncestors : newDraftAncestors;
+      targetList.splice(index, 1);
+      renderAncestorTags(targetList, isEdit ? 'editAncestorsList' : 'newAncestorsList', mode);
+    }
+
+    function selectGroupFilter(groupName, triggerEl) {
+      const target = String(groupName || '').trim();
+      if (!target) return;
+
+      const normTarget = normalizeSearchText(target);
+      const isCollapsing = normalizeSearchText(expandedGroupName) === normTarget;
+
+      const anchorRow = triggerEl && triggerEl.closest ? triggerEl.closest('tr') : null;
+      const anchorOffsetTop = anchorRow ? anchorRow.getBoundingClientRect().top : null;
+      const prevScrollY = window.scrollY;
+
+      const searchEl = document.getElementById('memberSearch');
+      if (searchEl && searchEl.value.trim()) {
+        searchEl.value = '';
+      }
+
+      if (isCollapsing) {
+        expandedGroupName = '';
+        updateRosterControlsUI();
+        renderMembers();
+        setStatus(isShowAllMembers
+          ? `已收合「${target}」群組焦點，目前顯示全部 ${state.members.length} 筆信眾。`
+          : `已收合「${target}」群組，名冊回復只顯示代表人。`);
+      } else {
+        expandedGroupName = target;
+        updateRosterControlsUI();
+        renderMembers();
+        const groupCount = state.members.filter(m => normalizeSearchText(m.groupName) === normTarget).length;
+        setStatus(`已帶出「${target}」群組共 ${groupCount} 位成員（再點一次「${target}」可收合）。`);
+      }
+
+      requestAnimationFrame(() => {
+        const targetRow = document.querySelector(`#memberTableBody tr.member-row[data-group-norm="${CSS.escape(normTarget)}"]`);
+        if (targetRow && anchorOffsetTop !== null) {
+          const newTop = targetRow.getBoundingClientRect().top;
+          window.scrollBy({ top: newTop - anchorOffsetTop, left: 0, behavior: 'instant' });
+        } else {
+          window.scrollTo({ top: prevScrollY, left: 0, behavior: 'instant' });
+        }
+      });
+    }
+
+    function toggleShowAllMembers() {
+      const searchEl = document.getElementById('memberSearch');
+      if (searchEl && searchEl.value.trim()) {
+        searchEl.value = '';
+      }
+      expandedGroupName = '';
+
+      if (!isShowAllMembers) {
+        isShowAllMembers = true;
+        updateRosterControlsUI();
+        renderMembers();
+        setStatus(`已展開全部 ${state.members.length} 筆信眾資料（再點一次「顯示全部」可回復僅顯示代表人）。`);
+      } else {
+        isShowAllMembers = false;
+        updateRosterControlsUI();
+        renderMembers();
+        const leaderCount = getFilteredMembers().length;
+        setStatus(`已回復僅顯示代表人（共 ${leaderCount} 位）。`);
+      }
+    }
+
+    function onSearchInput() {
+      const rawVal = document.getElementById('memberSearch')?.value || '';
+      const q = normalizeSearchText(rawVal);
+
+      if (q) {
+        expandedGroupName = '';
+        isShowAllMembers = false;
+      }
+
+      updateRosterControlsUI();
+      renderMembers();
+
+      if (q) {
+        const count = getFilteredMembers().length;
+        setStatus(`搜尋「${rawVal.trim()}」共找到 ${count} 筆信眾資料。`);
+      } else if (isShowAllMembers) {
+        setStatus(`目前顯示全部 ${state.members.length} 筆信眾資料。`);
+      } else {
+        setStatus(`目前僅顯示代表人（共 ${getFilteredMembers().length} 位）。`);
+      }
+    }
+
+    function updateRosterControlsUI() {
+      const pill = document.getElementById('activeGroupPill');
+      const showAllBtn = document.getElementById('btnShowAllMembers');
+
+      if (pill) {
+        if (expandedGroupName) {
+          pill.style.display = 'inline-flex';
+          pill.textContent = `群組展開：${expandedGroupName}`;
+        } else if (isShowAllMembers) {
+          pill.style.display = 'inline-flex';
+          pill.textContent = '模式：全部成員';
+        } else {
+          pill.style.display = 'none';
+          pill.textContent = '';
+        }
+      }
+
+      if (showAllBtn) {
+        showAllBtn.classList.toggle('active-mode', isShowAllMembers);
+        showAllBtn.textContent = isShowAllMembers ? '僅看代表人' : '顯示全部';
+      }
+
+      syncStickySearchHeader();
+    }
+
+    function moveMemberOrder(memberId, delta) {
+      const visibleList = getFilteredMembers();
+      const idxInVisible = visibleList.findIndex(m => m.id === memberId);
+      if (idxInVisible === -1) return;
+
+      const targetIdxInVisible = idxInVisible + delta;
+      if (targetIdxInVisible < 0 || targetIdxInVisible >= visibleList.length) return;
+
+      const targetMember = visibleList[targetIdxInVisible];
+      const currentMember = visibleList[idxInVisible];
+
+      const orderedCurrent = getOrderedBaseMembers();
+      state.members = orderedCurrent;
+
+      const fromIdx = state.members.findIndex(m => m.id === currentMember.id);
+      const toIdx = state.members.findIndex(m => m.id === targetMember.id);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = state.members.splice(fromIdx, 1);
+      state.members.splice(toIdx, 0, moved);
+      state.customMemberOrder = true;
+
+      saveLocal();
+      updateRosterControlsUI();
+      renderMembers();
+      setStatus(`已將「${moved.name}」${delta < 0 ? '上移' : '下移'}並自動儲存排序。`);
+    }
+
+    function reorderMemberByDrag(sourceId, targetId, placeAfter) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      state.members = getOrderedBaseMembers();
+
+      const fromIdx = state.members.findIndex(m => m.id === sourceId);
+      let toIdx = state.members.findIndex(m => m.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = state.members.splice(fromIdx, 1);
+      toIdx = state.members.findIndex(m => m.id === targetId);
+      const insertIdx = placeAfter ? toIdx + 1 : toIdx;
+      state.members.splice(insertIdx, 0, moved);
+      state.customMemberOrder = true;
+
+      saveLocal();
+      updateRosterControlsUI();
+      renderMembers();
+      setStatus(`已拖曳調整「${moved.name}」的位置並自動儲存排序。`);
+    }
+
+    function onMemberRowDragStart(event, memberId) {
+      draggedMemberId = memberId;
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', memberId);
+      }
+      const row = event.currentTarget.closest('tr');
+      if (row) row.classList.add('dragging');
+    }
+
+    function onMemberRowDragOver(event) {
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+      }
+      const row = event.currentTarget;
+      const rect = row.getBoundingClientRect();
+      const placeAfter = (event.clientY - rect.top) > rect.height / 2;
+      row.classList.toggle('drag-over-top', !placeAfter);
+      row.classList.toggle('drag-over-bottom', placeAfter);
+    }
+
+    function onMemberRowDragLeave(event) {
+      const row = event.currentTarget;
+      row.classList.remove('drag-over-top', 'drag-over-bottom');
+    }
+
+    function onMemberRowDrop(event, targetId) {
+      event.preventDefault();
+      const row = event.currentTarget;
+      const rect = row.getBoundingClientRect();
+      const placeAfter = (event.clientY - rect.top) > rect.height / 2;
+      row.classList.remove('drag-over-top', 'drag-over-bottom', 'dragging');
+
+      const sourceId = draggedMemberId || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+      draggedMemberId = null;
+      reorderMemberByDrag(sourceId, targetId, placeAfter);
+    }
+
+    function onMemberRowDragEnd(event) {
+      draggedMemberId = null;
+      document.querySelectorAll('#memberTableBody tr.member-row').forEach(tr => {
+        tr.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+      });
+    }
+
+    function getZodiacByGregorianYear(year) {
+      const idx = ((Number(year) - 2020) % 12 + 12) % 12;
+      return ZODIACS[idx];
+    }
+
+    function getLunarYearInfo(dateObj = new Date()) {
+      const fallbackGregorianYear = dateObj.getFullYear();
+      let lunarGregorianYear = fallbackGregorianYear;
+      let yearName = '';
+      let branchChar = '';
+
+      try {
+        const formatter = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric'
+        });
+        const parts = formatter.formatToParts(dateObj);
+        yearName = parts.find(p => p.type === 'yearName')?.value || '';
+        const relatedYearStr = parts.find(p => p.type === 'relatedYear')?.value || '';
+        const parsedRelatedYear = parseInt(relatedYearStr, 10);
+        if (!Number.isNaN(parsedRelatedYear) && parsedRelatedYear > 1900) {
+          lunarGregorianYear = parsedRelatedYear;
+        }
+        if (yearName) {
+          const lastChar = yearName.slice(-1);
+          if (EARTHLY_BRANCHES.includes(lastChar)) {
+            branchChar = lastChar;
+          }
+        }
+      } catch (e) {
+        lunarGregorianYear = fallbackGregorianYear;
+      }
+
+      if (!branchChar) {
+        const idx = ((lunarGregorianYear - 2020) % 12 + 12) % 12;
+        branchChar = EARTHLY_BRANCHES[idx];
+      }
+
+      const mainZodiac = getZodiacByGregorianYear(lunarGregorianYear);
+      const branchIdx = EARTHLY_BRANCHES.indexOf(branchChar);
+      const clashZodiac = branchIdx >= 0 ? ZODIACS[(branchIdx + 6) % 12] : '';
+
+      return {
+        lunarGregorianYear,
+        yearName,
+        branchChar,
+        mainZodiac,
+        clashZodiac
+      };
+    }
+
+    function getNextLunarTaiSuiZodiacs(dateObj = new Date()) {
+      const currentLunar = getLunarYearInfo(dateObj);
+      const nextLunarYear = currentLunar.lunarGregorianYear + 1;
+      const { main, clash } = getTaiSuiByGregorianYear(nextLunarYear);
+      const nextGanzhi = getGanzhiYear(nextLunarYear);
+      return {
+        main,
+        clash,
+        nextGanzhi,
+        zodiacs: [main, clash].filter(Boolean)
+      };
+    }
+
+    function parseRocBirthday(rawInput) {
+      const cleaned = String(rawInput || '')
+        .trim()
+        .replace(/^民國\s*/i, '')
+        .replace(/年/g, '/')
+        .replace(/月/g, '/')
+        .replace(/日/g, '')
+        .replace(/[.\-]/g, '/')
+        .replace(/\s+/g, '');
+
+      if (!cleaned) return null;
+
+      let rocYear = NaN;
+      let month = NaN;
+      let day = NaN;
+
+      if (cleaned.includes('/')) {
+        const parts = cleaned.split('/').filter(Boolean);
+        if (parts.length < 2) return null;
+        rocYear = parseInt(parts[0], 10);
+        month = parseInt(parts[1], 10);
+        day = parts[2] ? parseInt(parts[2], 10) : 1;
+      } else if (/^\d{5,7}$/.test(cleaned)) {
+        day = parseInt(cleaned.slice(-2), 10);
+        month = parseInt(cleaned.slice(-4, -2), 10);
+        rocYear = parseInt(cleaned.slice(0, -4), 10);
+      } else if (/^\d{1,3}$/.test(cleaned)) {
+        rocYear = parseInt(cleaned, 10);
+        month = 1;
+        day = 1;
+      } else {
+        return null;
+      }
+
+      if (Number.isNaN(rocYear) || rocYear <= 0 || rocYear > 200) return null;
+      if (Number.isNaN(month) || month < 1 || month > 12) return null;
+      if (Number.isNaN(day) || day < 1 || day > 31) return null;
+
+      const gregorianYear = rocYear + 1911;
+      const now = new Date();
+      let age = now.getFullYear() - gregorianYear;
+      const hasHadBirthday = (now.getMonth() + 1 > month) || ((now.getMonth() + 1 === month) && now.getDate() >= day);
+      if (!hasHadBirthday) age = Math.max(0, age - 1);
+
+      const formattedRoc = `${rocYear}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
+      return {
+        rocYear,
+        month,
+        day,
+        gregorianYear,
+        age,
+        zodiac: getZodiacByGregorianYear(gregorianYear),
+        formattedRoc,
+        displayText: `民國 ${rocYear} 年 ${month} 月 ${day} 日`
+      };
+    }
+
+    function normalizeBirthYearInput(rawVal) {
+      const num = parseInt(String(rawVal ?? '').trim(), 10);
+      if (Number.isNaN(num) || num <= 0) return null;
+      const gregorianYear = num <= 250 ? num + 1911 : num;
+      const rocYear = gregorianYear - 1911;
+      const displayText = num <= 250 ? `民國${num}年` : `西元${num}年（民${rocYear}）`;
+      return { gregorianYear, rocYear, rawNum: num, displayText };
+    }
+
+    function extractNumericYear(birthYearText) {
+      const match = String(birthYearText || '').match(/\d+/);
+      return match ? match[0] : '';
+    }
+
+    function setYearFieldFromGregorian(gregorianYear, inputEl) {
+      const yearEl = inputEl || document.getElementById('memberBirthYear');
+      const rocYear = gregorianYear - 1911;
+      const existingRaw = parseInt(String(yearEl.value ?? '').trim(), 10);
+      if (!Number.isNaN(existingRaw) && existingRaw > 250) {
+        yearEl.value = gregorianYear;
+      } else {
+        yearEl.value = rocYear > 0 ? rocYear : gregorianYear;
+      }
+    }
+
+    function onSolarBirthInput() {
+      const rawVal = document.getElementById('memberSolarBirth').value;
+      const hintEl = document.getElementById('memberSolarHint');
+      if (!String(rawVal).trim()) {
+        if (hintEl) hintEl.textContent = '輸入民國生日（如 60/10/10）自動帶出年次、生肖、年紀';
+        return;
+      }
+      const info = parseRocBirthday(rawVal);
+      if (!info) {
+        if (hintEl) hintEl.textContent = '格式範例：60/10/10（民國60年10月10日）';
+        return;
+      }
+      if (hintEl) hintEl.textContent = `已辨識：${info.displayText}（${info.age}才・${info.zodiac}）`;
+      document.getElementById('memberAge').value = info.age;
+      setYearFieldFromGregorian(info.gregorianYear);
+      document.getElementById('memberZodiac').value = info.zodiac;
+    }
+
+    function onBirthYearInput() {
+      const rawVal = document.getElementById('memberBirthYear').value;
+      if (!String(rawVal).trim()) return;
+      const info = normalizeBirthYearInput(rawVal);
+      if (!info) return;
+      const currentYear = new Date().getFullYear();
+      document.getElementById('memberAge').value = Math.max(0, currentYear - info.gregorianYear);
+      document.getElementById('memberZodiac').value = getZodiacByGregorianYear(info.gregorianYear);
+    }
+
+    function onAgeInput() {
+      const rawAge = document.getElementById('memberAge').value;
+      if (!String(rawAge).trim()) return;
+      const age = parseInt(rawAge, 10);
+      if (Number.isNaN(age) || age < 0 || age > 150) return;
+      const gYear = new Date().getFullYear() - age;
+      setYearFieldFromGregorian(gYear);
+      document.getElementById('memberZodiac').value = getZodiacByGregorianYear(gYear);
+    }
+
+    function onZodiacChange() {
+      const zodiac = document.getElementById('memberZodiac').value;
+      if (!zodiac) return;
+      const targetIdx = ZODIACS.indexOf(zodiac);
+      if (targetIdx === -1) return;
+      const yearEl = document.getElementById('memberBirthYear');
+      const ageEl = document.getElementById('memberAge');
+      if (!String(yearEl.value).trim() && !String(ageEl.value).trim()) {
+        const currentYear = new Date().getFullYear();
+        const currentIdx = ((currentYear - 2020) % 12 + 12) % 12;
+        const diff = (currentIdx - targetIdx + 12) % 12;
+        const gYear = currentYear - diff;
+        const rocYear = gYear - 1911;
+        yearEl.value = rocYear > 0 ? rocYear : gYear;
+        ageEl.value = currentYear - gYear;
+      }
+    }
+
+    function onEditSolarInput() {
+      const rawVal = document.getElementById('editSolarBirth').value;
+      const info = parseRocBirthday(rawVal);
+      if (!info) return;
+      document.getElementById('editAge').value = info.age;
+      setYearFieldFromGregorian(info.gregorianYear, document.getElementById('editBirthYear'));
+      document.getElementById('editZodiac').value = info.zodiac;
+    }
+
+    function onEditYearInput() {
+      const rawVal = document.getElementById('editBirthYear').value;
+      if (!String(rawVal).trim()) return;
+      const info = normalizeBirthYearInput(rawVal);
+      if (!info) return;
+      const currentYear = new Date().getFullYear();
+      document.getElementById('editAge').value = Math.max(0, currentYear - info.gregorianYear);
+      document.getElementById('editZodiac').value = getZodiacByGregorianYear(info.gregorianYear);
+    }
+
+    function onEditAgeInput() {
+      const rawAge = document.getElementById('editAge').value;
+      if (!String(rawAge).trim()) return;
+      const age = parseInt(rawAge, 10);
+      if (Number.isNaN(age) || age < 0 || age > 150) return;
+      const gYear = new Date().getFullYear() - age;
+      setYearFieldFromGregorian(gYear, document.getElementById('editBirthYear'));
+      document.getElementById('editZodiac').value = getZodiacByGregorianYear(gYear);
+    }
+
+    function onEditZodiacChange() {
+      const zodiac = document.getElementById('editZodiac').value;
+      if (!zodiac) return;
+      const targetIdx = ZODIACS.indexOf(zodiac);
+      if (targetIdx === -1) return;
+      const yearEl = document.getElementById('editBirthYear');
+      const ageEl = document.getElementById('editAge');
+      if (!String(yearEl.value).trim() && !String(ageEl.value).trim()) {
+        const currentYear = new Date().getFullYear();
+        const currentIdx = ((currentYear - 2020) % 12 + 12) % 12;
+        const diff = (currentIdx - targetIdx + 12) % 12;
+        const gYear = currentYear - diff;
+        const rocYear = gYear - 1911;
+        yearEl.value = rocYear > 0 ? rocYear : gYear;
+        ageEl.value = currentYear - gYear;
+      }
+    }
+
+    function onEditLeaderToggle() {
+      const isLeader = document.getElementById('editIsLeader').checked;
+      const name = document.getElementById('editName').value.trim();
+      const groupEl = document.getElementById('editGroup');
+      if (isLeader && name && !groupEl.value.trim()) {
+        groupEl.value = name;
+      }
+    }
+
+    function onLeaderToggle() {
+      const isLeader = document.getElementById('memberIsLeader').checked;
+      if (!isLeader) return;
+      const name = document.getElementById('memberName').value.trim();
+      const groupEl = document.getElementById('memberGroup');
+      if (name && !groupEl.value.trim()) {
+        groupEl.value = name;
+        autoFillGroupContact();
+      }
+    }
+
+    function onMemberNameInput() {
+      const isLeader = document.getElementById('memberIsLeader').checked;
+      const name = document.getElementById('memberName').value.trim();
+      const groupEl = document.getElementById('memberGroup');
+      if (isLeader && name) {
+        groupEl.value = name;
+      }
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById('statusBar');
+      if (el) el.textContent = msg;
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        setStatus('本機儲存空間不足或受限，請使用「備份全部資料」匯出檔案保存。');
+      }
+    }
+
+    function init() {
+      if (window.history && 'scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'manual';
+      }
+
+      loadCloudSyncConfig();
+
+      const lampDateEl = document.getElementById('lampDate');
+      if (lampDateEl) lampDateEl.value = new Date().toISOString().slice(0, 10);
+
+      const modeEl = document.getElementById('modeBadge');
+      if (modeEl) modeEl.textContent = '💻 單機瀏覽器模式（本機自動儲存＋雲端同步）';
+
+      let loaded = false;
+      let addedCount = 0;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members) && Array.isArray(parsed.lamps)) {
+            const hasSeedFlag = Object.prototype.hasOwnProperty.call(parsed, 'seededBatchImport') && Boolean(parsed.seededBatchImport);
+            const packs = Array.isArray(parsed.batchImportPacks) ? parsed.batchImportPacks.slice() : [];
+            if (hasSeedFlag && !packs.includes('BATCH_IMPORT_V1')) {
+              packs.push('BATCH_IMPORT_V1');
+            }
+            state = {
+              members: parsed.members.map(m => ({
+                ...m,
+                ancestors: normalizeAncestors(m.ancestors)
+              })),
+              lamps: parsed.lamps,
+              receipts: normalizeReceipts(parsed.receipts),
+              lampPrices: normalizeLampPrices(parsed.lampPrices),
+              seededBatchImport: hasSeedFlag,
+              batchImportPacks: packs,
+              customMemberOrder: Boolean(parsed.customMemberOrder),
+              deletedMemberIds: Array.isArray(parsed.deletedMemberIds) ? parsed.deletedMemberIds.slice() : []
+            };
+            addedCount = ensureBatchMembersImported();
+
+            const liKexin = state.members.find(m =>
+              m.id === 'M_YANG_TAINAN_02' ||
+              (String(m.name || '').trim() === '李可心' && String(m.address || '').includes('安富二街90號11樓之5'))
+            );
+            if (liKexin && normalizeSearchText(liKexin.groupName) === normalizeSearchText('楊宜勳') && liKexin.isLeader) {
+              liKexin.isLeader = false;
+              const yangShih = state.members.find(m =>
+                m.id === 'M_YANG_SHIH_01' || String(m.name || '').trim() === '楊宜勳'
+              );
+              if (yangShih) yangShih.isLeader = true;
+            }
+            loaded = true;
+          }
+        }
+      } catch (e) {
+        loaded = false;
+      }
+
+      if (!loaded) {
+        state = {
+          members: BATCH_IMPORT_MEMBERS.slice(),
+          lamps: [],
+          receipts: [],
+          lampPrices: { ...DEFAULT_LAMP_PRICES },
+          seededBatchImport: true,
+          batchImportPacks: ['BATCH_IMPORT_V1', BATCH_IMPORT_V2_KEY],
+          customMemberOrder: false,
+          deletedMemberIds: []
+        };
+      }
+
+      saveLocal();
+      renderAncestorTags(newDraftAncestors, 'newAncestorsList', 'new');
+      isCreateFormCollapsed = false;
+      isCreateFormManuallyLocked = false;
+      expandedGroupName = '';
+      isShowAllMembers = false;
+      applyCreateFormVisualState();
+      updateRosterControlsUI();
+      refreshAll();
+      scrollToTop();
+      requestAnimationFrame(scrollToTop);
+
+      if (!loaded) {
+        setStatus(`已匯入信眾名冊（共 ${state.members.length} 筆，依年紀大到小排列），平時預設僅顯示代表人。`);
+      } else if (addedCount > 0) {
+        setStatus(`已自動匯入 ${addedCount} 筆新增信眾資料（共 8 戶家庭），平時預設僅顯示代表人。`);
+      } else {
+        setStatus(`系統已載入完成（共 ${state.members.length} 筆信眾），平時預設僅顯示代表人。`);
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const targetPanel = document.getElementById('tab-' + tabName);
+      if (targetPanel) targetPanel.classList.add('active');
+      const targetBtn = btn || document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
+    }
+
+    function jumpToMemberProfile(memberId) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      switchTab('members');
+      openMemberViewModal(memberId);
+      setStatus(`已跳轉至「${m.name}」的個人資料頁面。`);
+    }
+
+    function autoFillGroupContact() {
+      const gName = document.getElementById('memberGroup').value.trim();
+      if (!gName) return;
+      const leader = state.members.find(m => m.groupName === gName && m.isLeader)
+        || state.members.find(m => m.groupName === gName);
+      if (leader) {
+        if (!document.getElementById('memberPhone').value.trim()) {
+          document.getElementById('memberPhone').value = leader.phone || '';
+        }
+        if (!document.getElementById('memberAddress').value.trim()) {
+          document.getElementById('memberAddress').value = leader.address || '';
+        }
+      }
+    }
+
+    function buildBirthFieldsFromInputs(solarBirth, rawYear, rawAge, zodiac) {
+      const currentYear = new Date().getFullYear();
+      let birthYearText = '';
+      let age = '';
+      let finalZodiac = zodiac || '';
+      let formattedSolar = String(solarBirth || '').trim();
+
+      const rocInfo = parseRocBirthday(formattedSolar);
+      if (rocInfo) {
+        formattedSolar = rocInfo.formattedRoc;
+        birthYearText = `民國${rocInfo.rocYear}年`;
+        age = rawAge !== '' ? Number(rawAge) : rocInfo.age;
+        if (!finalZodiac) finalZodiac = rocInfo.zodiac;
+      }
+
+      const yearInfo = normalizeBirthYearInput(rawYear);
+      if (yearInfo) {
+        birthYearText = yearInfo.displayText;
+        if (age === '') {
+          age = rawAge !== '' ? Number(rawAge) : Math.max(0, currentYear - yearInfo.gregorianYear);
+        }
+        if (!finalZodiac) finalZodiac = getZodiacByGregorianYear(yearInfo.gregorianYear);
+      } else if (rawAge !== '') {
+        const parsedAge = parseInt(rawAge, 10);
+        if (!Number.isNaN(parsedAge) && parsedAge >= 0) {
+          age = parsedAge;
+          const gYear = currentYear - parsedAge;
+          const rYear = gYear - 1911;
+          if (!birthYearText) {
+            birthYearText = rYear > 0 ? `民國${rYear}年` : `西元${gYear}年`;
+          }
+          if (!finalZodiac) finalZodiac = getZodiacByGregorianYear(gYear);
+        }
+      }
+
+      return { formattedSolar, birthYearText, age, zodiac: finalZodiac };
+    }
+
+    function handleAddMember() {
+      const pendingAnc = document.getElementById('memberAncestorInput').value.trim();
+      if (pendingAnc) {
+        addDraftAncestor('new');
+      }
+
+      const name = document.getElementById('memberName').value.trim();
+      const title = document.getElementById('memberTitle').value;
+      const isLeader = document.getElementById('memberIsLeader').checked;
+      let groupName = document.getElementById('memberGroup').value.trim();
+      if (isLeader && !groupName && name) {
+        groupName = name;
+      }
+
+      const solarBirth = document.getElementById('memberSolarBirth').value.trim();
+      const rawYear = document.getElementById('memberBirthYear').value.trim();
+      const rawAge = document.getElementById('memberAge').value.trim();
+      const rawZodiac = document.getElementById('memberZodiac').value;
+      const phone = document.getElementById('memberPhone').value.trim();
+      const address = document.getElementById('memberAddress').value.trim();
+
+      if (!name) {
+        alert('請填寫「信眾姓名」。');
+        return;
+      }
+
+      const computed = buildBirthFieldsFromInputs(solarBirth, rawYear, rawAge, rawZodiac);
+
+      if (groupName && isLeader) {
+        state.members.forEach(m => {
+          if (normalizeSearchText(m.groupName) === normalizeSearchText(groupName)) m.isLeader = false;
+        });
+      }
+
+      state.members.push({
+        id: 'M' + Date.now(),
+        name,
+        title,
+        groupName,
+        isLeader,
+        solarBirth: computed.formattedSolar,
+        birthYearText: computed.birthYearText,
+        age: computed.age,
+        zodiac: computed.zodiac,
+        phone,
+        ancestors: normalizeAncestors(newDraftAncestors),
+        address
+      });
+
+      state.seededBatchImport = true;
+      saveLocal();
+      clearMemberForm();
+      refreshAll();
+      setStatus('已儲存信眾「' + name + '」。');
+    }
+
+    function clearMemberForm() {
+      document.getElementById('memberName').value = '';
+      document.getElementById('memberGroup').value = '';
+      document.getElementById('memberIsLeader').checked = false;
+      document.getElementById('memberSolarBirth').value = '';
+      const hintEl = document.getElementById('memberSolarHint');
+      if (hintEl) hintEl.textContent = '輸入民國生日（如 60/10/10）自動帶出年次、生肖、年紀';
+      document.getElementById('memberBirthYear').value = '';
+      document.getElementById('memberZodiac').value = '';
+      document.getElementById('memberAge').value = '';
+      document.getElementById('memberPhone').value = '';
+      document.getElementById('memberAncestorInput').value = '';
+      document.getElementById('memberAddress').value = '';
+      newDraftAncestors = [];
+      renderAncestorTags(newDraftAncestors, 'newAncestorsList', 'new');
+    }
+
+    function openMemberViewModal(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      activeMemberId = id;
+
+      document.getElementById('memberModalTitle').textContent = `信眾個人資料 — ${m.name}`;
+      const ageDisplay = (m.age !== '' && m.age !== undefined && m.age !== null) ? `${m.age} 才` : '未填寫';
+      const ancestors = normalizeAncestors(m.ancestors);
+      const ancestorHtml = ancestors.length
+        ? `<div class="tag-list">${ancestors.map(a => `<span class="ancestor-tag">${esc(a)}</span>`).join('')}</div>`
+        : '未填寫';
+
+      document.getElementById('memberModalBody').innerHTML = `
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">信眾姓名</div>
+            <div class="detail-val">${esc(m.name)} ${m.isLeader ? '<span class="badge-leader">代表人</span>' : ''}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">性別 / 稱謂</div>
+            <div class="detail-val">${esc(m.title || '')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">群組</div>
+            <div class="detail-val">${esc(m.groupName || '無群組')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">國曆生日</div>
+            <div class="detail-val">${esc(m.solarBirth || '未填寫')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">年次</div>
+            <div class="detail-val">${esc(m.birthYearText || '未填寫')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">年紀 / 生肖</div>
+            <div class="detail-val">${esc(ageDisplay)} / ${esc(m.zodiac || '未填寫')}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">聯絡電話</div>
+            <div class="detail-val">${esc(m.phone || '未填寫')}</div>
+          </div>
+          <div class="detail-item span-2">
+            <div class="detail-label">拔薦祖先</div>
+            <div class="detail-val">${ancestorHtml}</div>
+          </div>
+          <div class="detail-item full">
+            <div class="detail-label">通訊地址</div>
+            <div class="detail-val">${esc(m.address || '未填寫')}</div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-danger" onclick="deleteMemberFromModal('${escJs(m.id)}', '${escJs(m.name)}')">🗑️ 刪除資料</button>
+          <button class="btn-primary" onclick="switchModalToEdit('${escJs(m.id)}')">✏️ 修改資料</button>
+        </div>
+      `;
+
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function switchModalToEdit(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      activeMemberId = id;
+      editDraftAncestors = normalizeAncestors(m.ancestors);
+      document.getElementById('memberModalTitle').textContent = `修改信眾資料 — ${m.name}`;
+
+      const zodiacOptions = ['', '鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬']
+        .map(z => `<option value="${z}" ${m.zodiac === z ? 'selected' : ''}>${z || '-- 請選擇 --'}</option>`)
+        .join('');
+
+      document.getElementById('memberModalBody').innerHTML = `
+        <div class="member-row-3">
+          <div class="form-group">
+            <label for="editName">信眾姓名 *</label>
+            <input type="text" id="editName" value="${esc(m.name)}" />
+          </div>
+          <div class="form-group">
+            <label for="editTitle">性別 / 稱謂</label>
+            <select id="editTitle">
+              <option value="信士" ${m.title === '信士' ? 'selected' : ''}>男（信士）</option>
+              <option value="信女" ${m.title === '信女' ? 'selected' : ''}>女（信女）</option>
+              <option value="商號" ${m.title === '商號' ? 'selected' : ''}>公司 / 商號（商號）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editGroup">群組名稱</label>
+            <input type="text" id="editGroup" value="${esc(m.groupName || '')}" />
+          </div>
+        </div>
+
+        <div class="member-row-4">
+          <div class="form-group">
+            <label for="editSolarBirth">國曆生日（民國）</label>
+            <input type="text" id="editSolarBirth" placeholder="例如：60/10/10" value="${esc(m.solarBirth || '')}" oninput="onEditSolarInput()" />
+          </div>
+          <div class="form-group">
+            <label for="editBirthYear">年次</label>
+            <input type="number" id="editBirthYear" value="${esc(extractNumericYear(m.birthYearText))}" oninput="onEditYearInput()" />
+          </div>
+          <div class="form-group">
+            <label for="editZodiac">生肖</label>
+            <select id="editZodiac" onchange="onEditZodiacChange()">${zodiacOptions}</select>
+          </div>
+          <div class="form-group">
+            <label for="editAge">年紀（才）</label>
+            <input type="number" id="editAge" min="0" max="150" value="${esc(m.age ?? '')}" oninput="onEditAgeInput()" />
+          </div>
+        </div>
+
+        <div class="member-row-contact">
+          <div class="form-group">
+            <label for="editPhone">聯絡電話</label>
+            <input type="tel" id="editPhone" value="${esc(m.phone || '')}" />
+          </div>
+          <div class="form-group">
+            <label for="editAncestorInput">拔薦祖先</label>
+            <div class="ancestor-input-row">
+              <input type="text" id="editAncestorInput" placeholder="輸入祖先姓名按輸入" onkeydown="if(event.key==='Enter'){event.preventDefault();addDraftAncestor('edit');}" />
+              <button type="button" class="btn-add-mini" onclick="addDraftAncestor('edit')">+輸入</button>
+            </div>
+            <div class="tag-list" id="editAncestorsList"></div>
+          </div>
+          <div class="form-group">
+            <label for="editAddress">通訊地址</label>
+            <input type="text" id="editAddress" value="${esc(m.address || '')}" />
+          </div>
+          <div class="checkbox-inline">
+            <input type="checkbox" id="editIsLeader" ${m.isLeader ? 'checked' : ''} onchange="onEditLeaderToggle()" />
+            <label for="editIsLeader">設為代表</label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="openMemberViewModal('${escJs(m.id)}')">返回檢視</button>
+          <button class="btn-primary" onclick="saveEditedMember('${escJs(m.id)}')">💾 儲存修改</button>
+        </div>
+      `;
+
+      renderAncestorTags(editDraftAncestors, 'editAncestorsList', 'edit');
+    }
+
+    function saveEditedMember(id) {
+      const idx = state.members.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const oldMember = {
+        ...state.members[idx],
+        ancestors: normalizeAncestors(state.members[idx].ancestors)
+      };
+
+      const pendingEditAnc = document.getElementById('editAncestorInput')?.value.trim();
+      if (pendingEditAnc) {
+        addDraftAncestor('edit');
+      }
+
+      const name = document.getElementById('editName').value.trim();
+      const title = document.getElementById('editTitle').value;
+      const isLeader = document.getElementById('editIsLeader').checked;
+      let groupName = document.getElementById('editGroup').value.trim();
+      if (isLeader && !groupName && name) {
+        groupName = name;
+      }
+
+      const solarBirth = document.getElementById('editSolarBirth').value.trim();
+      const rawYear = document.getElementById('editBirthYear').value.trim();
+      const rawAge = document.getElementById('editAge').value.trim();
+      const rawZodiac = document.getElementById('editZodiac').value;
+      const phone = document.getElementById('editPhone').value.trim();
+      const address = document.getElementById('editAddress').value.trim();
+
+      if (!name) {
+        alert('請填寫「信眾姓名」。');
+        return;
+      }
+
+      const computed = buildBirthFieldsFromInputs(solarBirth, rawYear, rawAge, rawZodiac);
+
+      if (groupName && isLeader) {
+        state.members.forEach((m, i) => {
+          if (i !== idx && normalizeSearchText(m.groupName) === normalizeSearchText(groupName)) {
+            m.isLeader = false;
+          }
+        });
+      }
+
+      const updatedMember = {
+        ...state.members[idx],
+        name,
+        title,
+        groupName,
+        isLeader,
+        solarBirth: computed.formattedSolar,
+        birthYearText: computed.birthYearText,
+        age: computed.age,
+        zodiac: computed.zodiac,
+        phone,
+        ancestors: normalizeAncestors(editDraftAncestors),
+        address
+      };
+      state.members[idx] = updatedMember;
+
+      const oldGroup = String(oldMember.groupName || '').trim();
+      const newGroup = String(groupName || '').trim();
+      if (oldMember.isLeader && oldGroup && newGroup && normalizeSearchText(oldGroup) !== normalizeSearchText(newGroup)) {
+        state.members.forEach((m, i) => {
+          if (i !== idx && normalizeSearchText(m.groupName) === normalizeSearchText(oldGroup)) {
+            m.groupName = newGroup;
+          }
+        });
+        if (normalizeSearchText(expandedGroupName) === normalizeSearchText(oldGroup)) {
+          expandedGroupName = newGroup;
+        }
+      }
+
+      const oldName = String(oldMember.name || '').trim();
+      const oldAddr = String(oldMember.address || '').trim();
+      const newAgeZodiac = formatAgeZodiac(updatedMember.age, updatedMember.zodiac);
+      let syncedLampCount = 0;
+
+      state.lamps.forEach(l => {
+        let touched = false;
+        if (l.lampType === '拔薦祖先') {
+          if (oldName && String(l.note || '').includes(`陽上：${oldName}`)) {
+            l.note = String(l.note).replaceAll(`陽上：${oldName}`, `陽上：${name}`);
+            touched = true;
+          }
+        } else {
+          if (oldName && String(l.name || '').trim() === oldName) {
+            l.name = name;
+            l.ageZodiac = newAgeZodiac;
+            l.birthYearText = updatedMember.birthYearText || '';
+            touched = true;
+          }
+        }
+        if (oldAddr && String(l.address || '').trim() === oldAddr && address) {
+          l.address = address;
+          touched = true;
+        }
+        if (touched) syncedLampCount++;
+      });
+
+      let syncedReceiptCount = 0;
+      const groupOrAddrChanged =
+        (oldGroup && newGroup && normalizeSearchText(oldGroup) !== normalizeSearchText(newGroup)) ||
+        (oldAddr && address && oldAddr !== address);
+
+      if (groupOrAddrChanged && Array.isArray(state.receipts) && state.receipts.length > 0) {
+        const matchedReceipts = state.receipts.filter(r =>
+          (oldGroup && normalizeSearchText(r.familyLabel) === normalizeSearchText(oldGroup)) ||
+          (oldAddr && String(r.address || '').trim() === oldAddr)
+        );
+        if (matchedReceipts.length > 0 && confirm(`偵測到 ${matchedReceipts.length} 筆相關收據，是否一併同步更新群組名稱與地址？`)) {
+          matchedReceipts.forEach(r => {
+            if (oldGroup && newGroup && normalizeSearchText(r.familyLabel) === normalizeSearchText(oldGroup)) {
+              r.familyLabel = newGroup;
+            }
+            if (oldAddr && address && String(r.address || '').trim() === oldAddr) {
+              r.address = address;
+            }
+            if (Array.isArray(r.items)) {
+              r.items.forEach(it => {
+                if (oldAddr && address && String(it.address || '').trim() === oldAddr) {
+                  it.address = address;
+                }
+              });
+            }
+            syncedReceiptCount++;
+          });
+        }
+      }
+
+      delete memberDraftLampSets[id];
+      state.seededBatchImport = true;
+      saveLocal();
+      updateRosterControlsUI();
+      refreshAll();
+      closeMemberModal();
+
+      const extraInfo = [];
+      if (syncedLampCount > 0) extraInfo.push(`已同步 ${syncedLampCount} 筆點燈紀錄`);
+      if (syncedReceiptCount > 0) extraInfo.push(`已同步 ${syncedReceiptCount} 筆收據`);
+      setStatus(`已更新信眾「${name}」的資料${extraInfo.length ? '（' + extraInfo.join('、') + '）' : ''}。`);
+    }
+
+    function deleteMemberFromModal(id, name) {
+      if (!confirm('確定要刪除信眾「' + name + '」嗎？')) return;
+      const targetMember = state.members.find(m => m.id === id);
+      if (targetMember) {
+        markMemberAsDeleted(targetMember);
+      }
+      state.members = state.members.filter(m => m.id !== id);
+      state.seededBatchImport = true;
+      delete memberDraftLampSets[id];
+      if (expandedGroupName && !state.members.some(m => normalizeSearchText(m.groupName) === normalizeSearchText(expandedGroupName))) {
+        expandedGroupName = '';
+        updateRosterControlsUI();
+      }
+      saveLocal();
+      refreshAll();
+      closeMemberModal();
+      setStatus('已永久刪除信眾「' + name + '」（重新整理後不會再出現）。');
+    }
+
+    function closeMemberModal() {
+      activeMemberId = null;
+      editDraftAncestors = [];
+      document.getElementById('memberModal').classList.remove('open');
+    }
+
+    function getNumericAge(m) {
+      const n = Number(m.age);
+      return Number.isFinite(n) ? n : -1;
+    }
+
+    function sortFamilyMembersDesc(members) {
+      return members.slice().sort((a, b) => {
+        const ageDiff = getNumericAge(b) - getNumericAge(a);
+        if (ageDiff !== 0) return ageDiff;
+        const aIsHead = Boolean(a.isLeader) || String(a.groupName || '').trim() === String(a.name || '').trim();
+        const bIsHead = Boolean(b.isLeader) || String(b.groupName || '').trim() === String(b.name || '').trim();
+        if (aIsHead !== bIsHead) return aIsHead ? -1 : 1;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'zh-Hant');
+      });
+    }
+
+    function getFamilyMatchesByQuery(queryText) {
+      const q = normalizeSearchText(queryText);
+      if (!q) return [];
+
+      const matched = state.members.filter(m => {
+        const ancStr = normalizeAncestors(m.ancestors).join(' ');
+        const hay = normalizeSearchText([m.name, m.phone, m.groupName, m.address, ancStr].join(' '));
+        return hay.includes(q);
+      });
+
+      if (!matched.length) return [];
+
+      const matchedGroups = new Set(matched.map(m => normalizeSearchText(m.groupName)).filter(Boolean));
+      const matchedPhones = new Set(matched.map(m => normalizeSearchText(m.phone)).filter(Boolean));
+      const matchedAddresses = new Set(matched.map(m => normalizeSearchText(m.address)).filter(Boolean));
+
+      const familyMembers = state.members.filter(m => {
+        if (matched.some(x => x.id === m.id)) return true;
+        const g = normalizeSearchText(m.groupName);
+        const p = normalizeSearchText(m.phone);
+        const a = normalizeSearchText(m.address);
+        if (g && matchedGroups.has(g)) return true;
+        if (p && matchedPhones.has(p)) return true;
+        if (a && matchedAddresses.has(a)) return true;
+        return false;
+      });
+
+      const householdBuckets = [];
+      const bucketByKey = new Map();
+      const memberToBucket = new Map();
+
+      const leaders = familyMembers.filter(m => Boolean(m.isLeader));
+      leaders.forEach(leader => {
+        const gKey = normalizeSearchText(leader.groupName) || `__leader_${leader.id}`;
+        if (!bucketByKey.has(gKey)) {
+          const b = {
+            key: gKey,
+            leader,
+            members: []
+          };
+          bucketByKey.set(gKey, b);
+          householdBuckets.push(b);
+        }
+      });
+
+      familyMembers.forEach(m => {
+        const gKey = normalizeSearchText(m.groupName);
+        if (gKey && bucketByKey.has(gKey)) {
+          const b = bucketByKey.get(gKey);
+          if (!b.members.some(x => x.id === m.id)) {
+            b.members.push(m);
+            memberToBucket.set(m.id, b);
+          }
+        }
+      });
+
+      familyMembers.forEach(m => {
+        if (memberToBucket.has(m.id)) return;
+        const gKey = normalizeSearchText(m.groupName) || `__addr_${normalizeSearchText(m.address) || m.id}`;
+        if (!bucketByKey.has(gKey)) {
+          bucketByKey.set(gKey, {
+            key: gKey,
+            leader: m.isLeader ? m : null,
+            members: []
+          });
+          householdBuckets.push(bucketByKey.get(gKey));
+        }
+        const b = bucketByKey.get(gKey);
+        if (!b.members.some(x => x.id === m.id)) {
+          b.members.push(m);
+          memberToBucket.set(m.id, b);
+        }
+      });
+
+      const addrLeaderCount = new Map();
+      householdBuckets.forEach(b => {
+        if (b.leader) {
+          const leaderAddrKey = normalizeSearchText(b.leader.address) || '未填寫地址';
+          addrLeaderCount.set(leaderAddrKey, (addrLeaderCount.get(leaderAddrKey) || 0) + 1);
+        }
+      });
+
+      const finalCards = [];
+      const mergedAddrBuckets = new Map();
+
+      householdBuckets.forEach(b => {
+        const sortedMembers = sortFamilyMembersDesc(b.members);
+        const primaryAddr = String(b.leader?.address || sortedMembers[0]?.address || '').trim() || '未填寫地址';
+        const normAddr = normalizeSearchText(primaryAddr) || '未填寫地址';
+        const hasTwoOrMoreLeadersAtAddr = (addrLeaderCount.get(normAddr) || 0) >= 2;
+
+        if (b.leader && hasTwoOrMoreLeadersAtAddr) {
+          finalCards.push({
+            address: primaryAddr,
+            householdTitle: `${b.leader.name} 戶`,
+            members: sortedMembers
+          });
+        } else {
+          if (!mergedAddrBuckets.has(normAddr)) {
+            const repName = b.leader?.name || sortedMembers[0]?.groupName || sortedMembers[0]?.name || '家庭群組';
+            mergedAddrBuckets.set(normAddr, {
+              address: primaryAddr,
+              householdTitle: `${repName} 戶`,
+              members: []
+            });
+          }
+          const target = mergedAddrBuckets.get(normAddr);
+          sortedMembers.forEach(sm => {
+            if (!target.members.some(x => x.id === sm.id)) {
+              target.members.push(sm);
+            }
+          });
+        }
+      });
+
+      mergedAddrBuckets.forEach(val => {
+        val.members = sortFamilyMembersDesc(val.members);
+        finalCards.push(val);
+      });
+
+      return finalCards;
+    }
+
+    function resolveMemberRocYear(member) {
+      const directYear = String(member.birthYearText || '').trim();
+      if (directYear) return directYear;
+
+      const rawAge = member.age;
+      if (rawAge !== '' && rawAge !== undefined && rawAge !== null && Number.isFinite(Number(rawAge))) {
+        const currentRocYear = new Date().getFullYear() - 1911;
+        const rocYear = currentRocYear - Number(rawAge);
+        return rocYear > 0 ? `民國${rocYear}年` : '';
+      }
+      return '';
+    }
+
+    function getAncestorDisplayForMember(member) {
+      const ownAncestors = normalizeAncestors(member.ancestors);
+      if (!ownAncestors.length) {
+        return {
+          html: `<span class="ancestor-hidden-text">—</span>`,
+          plainText: '',
+          count: 0
+        };
+      }
+
+      const ancestorText = ownAncestors.join('、');
+      return {
+        html: `<span class="ancestor-display-text">${esc(ancestorText)}</span>`,
+        plainText: ancestorText,
+        count: ownAncestors.length
+      };
+    }
+
+    function calcLampTypeAmount(lampType, ancestorCount) {
+      const unitPrice = Number(state.lampPrices[lampType] ?? DEFAULT_LAMP_PRICES[lampType] ?? 0);
+      if (lampType === '拔薦祖先') {
+        return unitPrice * (ancestorCount > 0 ? ancestorCount : 1);
+      }
+      return unitPrice;
+    }
+
+    function calcMemberCurrentLampAmount(member) {
+      const current = getDraftLampSetForMember(member);
+      const ancestorCount = normalizeAncestors(member.ancestors).length;
+      let total = 0;
+      current.forEach(type => {
+        total += calcLampTypeAmount(type, ancestorCount);
+      });
+      return total;
+    }
+
+    function formatMemberAmountText(member) {
+      const amount = calcMemberCurrentLampAmount(member);
+      return `NT$ ${amount.toLocaleString()}`;
+    }
+
+    function getQueryDiffSummary(queryText) {
+      const groups = getFamilyMatchesByQuery(queryText);
+      let addedCount = 0;
+      let removedCount = 0;
+      groups.forEach(grp => {
+        grp.members.forEach(m => {
+          const { added, removed } = getMemberLampDiff(m);
+          addedCount += added.size;
+          removedCount += removed.size;
+        });
+      });
+      return { addedCount, removedCount, totalDiff: addedCount + removedCount };
+    }
+
+    function updateSaveButtonState() {
+      const q = document.getElementById('lampFamilySearch')?.value.trim() || '';
+      const { addedCount, removedCount, totalDiff } = getQueryDiffSummary(q);
+      const saveBtn = document.getElementById('btnSaveCheckedLamps');
+      const hintEl = document.getElementById('lampSaveHint');
+
+      if (saveBtn) {
+        saveBtn.disabled = totalDiff === 0;
+        if (totalDiff > 0) {
+          const parts = [];
+          if (addedCount > 0) parts.push(`新增 ${addedCount}`);
+          if (removedCount > 0) parts.push(`取消 ${removedCount}`);
+          saveBtn.textContent = `儲存點燈變更（${parts.join('、')}）`;
+        } else {
+          saveBtn.textContent = '儲存點燈變更（尚無修改）';
+        }
+      }
+
+      if (hintEl) {
+        if (!q) {
+          hintEl.className = 'save-hint-bar';
+          hintEl.textContent = '請先搜尋家庭並勾選或修改燈別，有變更後才能儲存。';
+        } else if (totalDiff > 0) {
+          hintEl.className = 'save-hint-bar ready';
+          const parts = [];
+          if (addedCount > 0) parts.push(`新增 ${addedCount} 項`);
+          if (removedCount > 0) parts.push(`取消 ${removedCount} 項`);
+          hintEl.textContent = `偵測到點燈變更（${parts.join('、')}），儲存後將自動同步燈別、座位與明細收據。`;
+        } else {
+          hintEl.className = 'save-hint-bar';
+          hintEl.textContent = '目前勾選與已點燈別完全相同，無任何修改（禁止重複儲存）。';
+        }
+      }
+    }
+
+    function onLampPriceChange(lampType, rawVal) {
+      const parsed = parseFloat(rawVal);
+      const safeVal = Number.isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      state.lampPrices[lampType] = safeVal;
+      saveLocal();
+
+      document.querySelectorAll(`input[data-lamp-price-type="${lampType}"]`).forEach(inp => {
+        if (document.activeElement !== inp) {
+          inp.value = safeVal;
+        }
+      });
+
+      updateLampTotalsInDom();
+      setStatus(`已儲存「${lampType}」單價為 NT$ ${safeVal.toLocaleString()}，並更新點燈金額。`);
+    }
+
+    function updateLampTotalsInDom() {
+      const q = document.getElementById('lampFamilySearch')?.value.trim() || '';
+      const groups = getFamilyMatchesByQuery(q);
+      groups.forEach(grp => {
+        grp.members.forEach(m => {
+          const amtEl = document.getElementById(`memberAmount_${m.id}`);
+          if (amtEl) {
+            amtEl.textContent = formatMemberAmountText(m);
+          }
+          const yearEl = document.getElementById(`memberRocYear_${m.id}`);
+          if (yearEl) {
+            yearEl.textContent = resolveMemberRocYear(m);
+          }
+        });
+      });
+    }
+
+    function onLampFamilySearchInput() {
+      renderFamilyLampResults();
+    }
+
+    function clearLampFamilySearch() {
+      const el = document.getElementById('lampFamilySearch');
+      if (el) el.value = '';
+      renderFamilyLampResults();
+    }
+
+    function toggleMemberLampType(memberId, lampType, isChecked) {
+      const member = state.members.find(m => m.id === memberId);
+      if (!member) return;
+      const draftSet = getDraftLampSetForMember(member);
+      if (isChecked) {
+        draftSet.add(lampType);
+      } else {
+        draftSet.delete(lampType);
+      }
+      renderFamilyLampResults();
+    }
+
+    function renderFamilyLampResults() {
+      const container = document.getElementById('familyLampResults');
+      const queryEl = document.getElementById('lampFamilySearch');
+      if (!container || !queryEl) return;
+
+      const q = queryEl.value.trim();
+      if (!q) {
+        container.innerHTML = `<div class="empty-family-tip">請在上方輸入<strong>電話</strong>或<strong>家庭內任一成員姓名</strong>，系統會帶出同戶成員（<strong>同地址有 2 位以上戶長才分戶</strong>，<strong>同一戶長不同地址不分戶</strong>，依年紀大到小）。</div>`;
+        updateSaveButtonState();
+        return;
+      }
+
+      const groups = getFamilyMatchesByQuery(q);
+      if (!groups.length) {
+        container.innerHTML = `<div class="empty-family-tip">查無符合「${esc(q)}」的信眾或家庭資料，請先至「信眾名冊管理」建檔。</div>`;
+        updateSaveButtonState();
+        return;
+      }
+
+      const nextTaiSuiInfo = getNextLunarTaiSuiZodiacs(new Date());
+
+      container.innerHTML = groups.map((grp, gIdx) => {
+        const priceInputsHtml = LAMP_TYPES.map(type => `
+          <div class="lamp-price-item">
+            <label for="price_${gIdx}_${esc(type)}">${esc(type)}</label>
+            <input
+              type="number"
+              id="price_${gIdx}_${esc(type)}"
+              data-lamp-price-type="${esc(type)}"
+              min="0"
+              value="${esc(state.lampPrices[type] ?? DEFAULT_LAMP_PRICES[type] ?? 0)}"
+              oninput="onLampPriceChange('${escJs(type)}', this.value)"
+              onchange="onLampPriceChange('${escJs(type)}', this.value)"
+            />
+          </div>
+        `).join('');
+
+        const membersHtml = grp.members.map(m => {
+          const { existing, current, added, removed } = getMemberLampDiff(m);
+          const rocYearText = resolveMemberRocYear(m);
+          const ageDisplay = (m.age !== '' && m.age !== undefined && m.age !== null) ? `${m.age} 才` : '—';
+          const zodiacVal = String(m.zodiac || '').trim();
+          const isNextTaiSui = zodiacVal && nextTaiSuiInfo.zodiacs.includes(zodiacVal);
+          const zodiacDisplayHtml = zodiacVal
+            ? (isNextTaiSui
+                ? `<span class="taisui-zodiac-red" title="明年度（農曆${esc(nextTaiSuiInfo.nextGanzhi)}年）犯太歲／正沖生肖">${esc(zodiacVal)}</span>`
+                : esc(zodiacVal))
+            : '—';
+          const ancInfo = getAncestorDisplayForMember(m);
+          const amountText = formatMemberAmountText(m);
+
+          const typeChecksHtml = LAMP_TYPES.map(type => {
+            const isChecked = current.has(type);
+            const wasLit = existing.has(type);
+            const isAdded = added.has(type);
+            const isRemoved = removed.has(type);
+
+            let pillClass = 'lamp-check-pill';
+            let badgeHtml = '';
+            let titleText = `點擊勾選或取消${type}`;
+
+            if (isAdded) {
+              pillClass += ' checked new-added';
+              badgeHtml = '<span class="new-tag">新增</span>';
+              titleText = `本次新增勾選${type}（可再取消）`;
+            } else if (isRemoved) {
+              pillClass += ' removed-lit';
+              badgeHtml = '<span class="del-tag">取消</span>';
+              titleText = `已取消原本已點的${type}（可再勾回）`;
+            } else if (wasLit && isChecked) {
+              pillClass += ' checked already-lit';
+              badgeHtml = '<span class="lit-tag">已點</span>';
+              titleText = `已點過${type}（可點擊取消修改）`;
+            }
+
+            return `
+              <label class="${pillClass}" title="${esc(titleText)}">
+                <input
+                  type="checkbox"
+                  ${isChecked ? 'checked' : ''}
+                  onchange="toggleMemberLampType('${escJs(m.id)}', '${escJs(type)}', this.checked)"
+                />
+                <span>${esc(type)}</span>${badgeHtml}
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div class="family-member-row">
+              <div class="member-cell-name">
+                <a class="member-profile-link" href="#member-${esc(m.id)}" title="點擊跳轉至「${esc(m.name)}」的個人資料頁面" onclick="event.preventDefault(); jumpToMemberProfile('${escJs(m.id)}');">${esc(m.name)}</a>
+                ${m.isLeader ? '<span class="badge-leader">戶長</span>' : ''}
+              </div>
+              <div class="member-cell-zodiac">${zodiacDisplayHtml}</div>
+              <div class="member-cell-age"><span id="memberRocYear_${esc(m.id)}" style="display:block;font-size:12px;color:var(--muted);">${esc(rocYearText)}</span>${esc(ageDisplay)}</div>
+              <div class="member-cell-ancestor">${ancInfo.html}</div>
+              <div class="member-cell-lamps">
+                <div class="lamp-checks-wrap">${typeChecksHtml}</div>
+              </div>
+              <div class="member-cell-amount" id="memberAmount_${esc(m.id)}">${esc(amountText)}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="family-group-card" data-group-index="${gIdx}">
+            <div class="family-row-address">
+              <div>
+                <div>🏠 ${esc(grp.householdTitle || '家庭群組')}（共 ${grp.members.length} 位成員）</div>
+                <div class="family-card-meta-sub">📍 ${esc(grp.address)}</div>
+              </div>
+              <div class="lamp-price-bar">${priceInputsHtml}</div>
+            </div>
+            <div>${membersHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      updateSaveButtonState();
+    }
+
+    function formatAgeZodiac(ageVal, zodiacVal) {
+      const agePart = (ageVal !== '' && ageVal !== undefined && ageVal !== null) ? `${ageVal} 才` : '—';
+      const zodiacPart = zodiacVal || '—';
+      return `${agePart} / ${zodiacPart}`;
+    }
+
+    function removeMemberLampRecordsByType(member, lampType) {
+      const mName = String(member.name || '').trim();
+      const mAddr = String(member.address || '').trim();
+      const ownAncestors = normalizeAncestors(member.ancestors);
+      const before = state.lamps.length;
+
+      state.lamps = state.lamps.filter(l => {
+        if (String(l.lampType || '').trim() !== lampType) return true;
+        const lName = String(l.name || '').trim();
+        const lNote = String(l.note || '').trim();
+        const lAddr = String(l.address || '').trim();
+
+        if (lampType === '拔薦祖先') {
+          const isYangShangMatch = mName && lNote.includes(`陽上：${mName}`);
+          const isAncestorMatch = ownAncestors.length > 0 && ownAncestors.includes(lName) && (!mAddr || !lAddr || mAddr === lAddr);
+          return !(isYangShangMatch || isAncestorMatch);
+        } else {
+          const isNameMatch = mName && lName === mName;
+          const isAddrMatch = !mAddr || !lAddr || mAddr === lAddr;
+          return !(isNameMatch && isAddrMatch);
+        }
+      });
+
+      return before - state.lamps.length;
+    }
+
+    function handleSaveCheckedLamps() {
+      const q = document.getElementById('lampFamilySearch').value.trim();
+      const groups = getFamilyMatchesByQuery(q);
+      const registerDate = document.getElementById('lampDate').value || new Date().toISOString().slice(0, 10);
+      const sharedNote = document.getElementById('lampBatchNote').value.trim();
+
+      const entriesToAdd = [];
+      const receiptItems = [];
+      let totalRemovedRecords = 0;
+      const changeLogs = [];
+
+      groups.forEach(grp => {
+        grp.members.forEach(m => {
+          const { added, removed, hasChange } = getMemberLampDiff(m);
+          if (!hasChange) return;
+
+          const ownAncestors = normalizeAncestors(m.ancestors);
+          const ageZodiacText = formatAgeZodiac(m.age, m.zodiac);
+          const memberAddr = String(m.address || grp.address || '').trim();
+          const memberBirthYear = String(m.birthYearText || '').trim();
+          const memberAgeNum = (m.age !== '' && m.age !== undefined && m.age !== null && Number.isFinite(Number(m.age)))
+            ? Number(m.age)
+            : '';
+
+          removed.forEach(lampType => {
+            const removedCount = removeMemberLampRecordsByType(m, lampType);
+            if (removedCount > 0) {
+              totalRemovedRecords += removedCount;
+              changeLogs.push(`${m.name}取消${lampType}`);
+            }
+          });
+
+          added.forEach(lampType => {
+            const unitPrice = Number(state.lampPrices[lampType] ?? DEFAULT_LAMP_PRICES[lampType] ?? 0);
+
+            if (lampType === '拔薦祖先' && ownAncestors.length > 0) {
+              ownAncestors.forEach((ancName, ancIdx) => {
+                const code = `${lampType.slice(0, 1)}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
+                const noteParts = [`拔薦祖先：${ancName}（陽上：${m.name}）`];
+                if (sharedNote) noteParts.push(sharedNote);
+
+                entriesToAdd.push({
+                  id: 'L' + Date.now() + '_' + entriesToAdd.length + '_' + ancIdx,
+                  lampCode: code,
+                  lampType,
+                  name: ancName,
+                  ageZodiac: '拔薦祖先',
+                  birthYearText: '',
+                  age: '',
+                  address: memberAddr,
+                  amount: unitPrice,
+                  note: noteParts.join('；'),
+                  registerDate
+                });
+                receiptItems.push({
+                  key: `anc_${m.id}_${ancName}`,
+                  targetName: `拔薦祖先：${ancName}（陽上：${m.name}）`,
+                  birthYearText: '',
+                  age: '',
+                  zodiac: '',
+                  address: memberAddr,
+                  lampType,
+                  amount: unitPrice
+                });
+                changeLogs.push(`${m.name}新增${lampType}（${ancName}·${code}）`);
+              });
+            } else {
+              const code = `${lampType.slice(0, 1)}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
+              const noteParts = [];
+              if (lampType === '拔薦祖先') {
+                noteParts.push(`拔薦祖先（陽上：${m.name}）`);
+              }
+              if (sharedNote) noteParts.push(sharedNote);
+
+              entriesToAdd.push({
+                id: 'L' + Date.now() + '_' + entriesToAdd.length,
+                lampCode: code,
+                lampType,
+                name: m.name,
+                ageZodiac: lampType === '拔薦祖先' ? '拔薦祖先' : ageZodiacText,
+                birthYearText: lampType === '拔薦祖先' ? '' : memberBirthYear,
+                age: lampType === '拔薦祖先' ? '' : memberAgeNum,
+                address: memberAddr,
+                amount: unitPrice,
+                note: noteParts.join('；'),
+                registerDate
+              });
+              receiptItems.push({
+                key: lampType === '拔薦祖先' ? `anc_self_${m.id}` : `mem_${m.id}`,
+                targetName: lampType === '拔薦祖先' ? `拔薦祖先（陽上：${m.name}）` : m.name,
+                birthYearText: lampType === '拔薦祖先' ? '' : memberBirthYear,
+                age: lampType === '拔薦祖先' ? '' : memberAgeNum,
+                zodiac: lampType === '拔薦祖先' ? '' : String(m.zodiac || '').trim(),
+                address: memberAddr,
+                lampType,
+                amount: unitPrice
+              });
+              changeLogs.push(`${m.name}新增${lampType}（${code}）`);
+            }
+          });
+        });
+      });
+
+      if (!entriesToAdd.length && totalRemovedRecords === 0) {
+        alert('沒有任何點燈修改可儲存（禁止重複儲存相同紀錄）。');
+        updateSaveButtonState();
+        return;
+      }
+
+      if (entriesToAdd.length > 0) {
+        state.lamps.push(...entriesToAdd);
+      }
+
+      if (!Array.isArray(state.receipts)) state.receipts = [];
+      let receiptActionMsg = '';
+      if (receiptItems.length > 0) {
+        const firstGroup = groups[0];
+        const headMember = firstGroup?.members?.[0];
+        const familyLabel = headMember?.groupName || headMember?.name || q || '信眾家庭';
+        const familyAddr = firstGroup?.address || headMember?.address || '未填寫地址';
+        const mergedItems = mergeReceiptItemsByTarget(receiptItems, familyAddr);
+        const addedAmount = mergedItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+
+        const existingSameFamilyReceipt = state.receipts.find(r =>
+          normalizeSearchText(r.familyLabel) === normalizeSearchText(familyLabel) &&
+          String(r.registerDate || '').trim() === String(registerDate || '').trim()
+        );
+
+        if (existingSameFamilyReceipt) {
+          existingSameFamilyReceipt.items = mergeReceiptItemsByTarget([
+            ...(existingSameFamilyReceipt.items || []),
+            ...mergedItems
+          ], existingSameFamilyReceipt.address || familyAddr);
+          existingSameFamilyReceipt.totalAmount = existingSameFamilyReceipt.items.reduce(
+            (sum, it) => sum + (Number(it.amount) || 0),
+            0
+          );
+          if (sharedNote) {
+            const notes = new Set(String(existingSameFamilyReceipt.note || '').split('；').map(s => s.trim()).filter(Boolean));
+            notes.add(sharedNote);
+            existingSameFamilyReceipt.note = Array.from(notes).join('；');
+          }
+          receiptActionMsg = `；已合併至同戶收據 ${existingSameFamilyReceipt.receiptNo}`;
+        } else {
+          const createdReceiptNo = generateNextReceiptNo(registerDate);
+          state.receipts.unshift({
+            id: 'RCP_' + Date.now(),
+            receiptNo: createdReceiptNo,
+            registerDate,
+            familyLabel,
+            address: familyAddr,
+            note: sharedNote,
+            items: mergedItems,
+            totalAmount: addedAmount,
+            createdAt: new Date().toISOString()
+          });
+          receiptActionMsg = `；已開立收據 ${createdReceiptNo}`;
+        }
+      }
+
+      groups.forEach(grp => {
+        grp.members.forEach(m => {
+          delete memberDraftLampSets[m.id];
+        });
+      });
+
+      saveLocal();
+      renderFamilyLampResults();
+      refreshAll();
+      setStatus(`已儲存點燈變更：${changeLogs.join('、')}${receiptActionMsg}`);
+    }
+
+    function resolveItemAddress(item, fallbackAddress = '') {
+      const directAddr = String(item?.address || '').trim();
+      if (directAddr) return directAddr;
+
+      const rawName = String(item?.targetName || item?.beneficiaryName || item?.payerName || '').trim();
+      const yangShangMatch = rawName.match(/陽上：([^）\)]+)/);
+      const lookupName = yangShangMatch ? yangShangMatch[1].trim() : rawName.replace(/^拔薦祖先[：:]\s*/, '').trim();
+
+      if (lookupName) {
+        const matched = state.members.find(m => String(m.name || '').trim() === lookupName);
+        if (matched && String(matched.address || '').trim()) {
+          return String(matched.address).trim();
+        }
+      }
+
+      return String(fallbackAddress || '').trim() || '未填寫地址';
+    }
+
+    function resolveItemBirthYear(item) {
+      const directYear = String(item?.birthYearText || item?.birthYear || '').trim();
+      if (directYear) return directYear;
+
+      const rawName = String(item?.targetName || item?.beneficiaryName || item?.payerName || '').trim();
+      if (!rawName || rawName.startsWith('拔薦祖先')) return '';
+
+      const matchedMember = state.members.find(m => String(m.name || '').trim() === rawName);
+      if (matchedMember && String(matchedMember.birthYearText || '').trim()) {
+        return String(matchedMember.birthYearText).trim();
+      }
+
+      const matchedLamp = state.lamps.find(l =>
+        String(l.name || '').trim() === rawName &&
+        String(l.lampType || '').trim() !== '拔薦祖先' &&
+        String(l.birthYearText || '').trim()
+      );
+      if (matchedLamp) {
+        return String(matchedLamp.birthYearText).trim();
+      }
+
+      return '';
+    }
+
+    function resolveItemAgeText(item, resolvedBirthYear = '') {
+      const rawName = String(item?.targetName || item?.beneficiaryName || item?.payerName || '').trim();
+      if (!rawName || rawName.startsWith('拔薦祖先')) return '';
+
+      const directAge = item?.age;
+      if (directAge !== '' && directAge !== undefined && directAge !== null && Number.isFinite(Number(directAge))) {
+        return `${Number(directAge)} 歲`;
+      }
+
+      const matchedMember = state.members.find(m => String(m.name || '').trim() === rawName);
+      if (matchedMember && matchedMember.age !== '' && matchedMember.age !== undefined && matchedMember.age !== null && Number.isFinite(Number(matchedMember.age))) {
+        return `${Number(matchedMember.age)} 歲`;
+      }
+
+      const yearMatch = String(resolvedBirthYear || '').match(/\d+/);
+      if (yearMatch) {
+        const num = parseInt(yearMatch[0], 10);
+        if (!Number.isNaN(num) && num > 0) {
+          const gYear = num <= 250 ? num + 1911 : num;
+          const calcAge = Math.max(0, new Date().getFullYear() - gYear);
+          return `${calcAge} 歲`;
+        }
+      }
+
+      return '';
+    }
+
+    function getYangShangNameFromTarget(targetName) {
+      const m = String(targetName || '').trim().match(/陽上：([^）\)]+)/);
+      return m ? m[1].trim() : '';
+    }
+
+    function extractAncestorNamesFromTarget(targetName) {
+      const cleaned = String(targetName || '')
+        .trim()
+        .replace(/^拔薦祖先[：:]?\s*/, '')
+        .replace(/[（\(]陽上：[^）\)]+[）\)]/, '')
+        .trim();
+      if (!cleaned) return [];
+      return cleaned.split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function resolveItemZodiac(item, resolvedBirthYear = '') {
+      const directZodiac = String(item?.zodiac || '').trim();
+      if (directZodiac) return directZodiac;
+
+      const rawName = String(item?.targetName || item?.beneficiaryName || item?.payerName || '').trim();
+      if (!rawName || rawName.startsWith('拔薦祖先')) return '';
+
+      const matchedMember = state.members.find(m => String(m.name || '').trim() === rawName);
+      if (matchedMember && String(matchedMember.zodiac || '').trim()) {
+        return String(matchedMember.zodiac).trim();
+      }
+
+      const yearMatch = String(resolvedBirthYear || '').match(/\d+/);
+      if (yearMatch) {
+        const num = parseInt(yearMatch[0], 10);
+        if (!Number.isNaN(num) && num > 0) {
+          const gYear = num <= 250 ? num + 1911 : num;
+          return getZodiacByGregorianYear(gYear);
+        }
+      }
+
+      return '';
+    }
+
+    function mergeReceiptItemsByTarget(rawItems, fallbackAddress = '') {
+      const normalizedEntries = (rawItems || []).map(it => {
+        const rawTargetName = String(it.targetName || it.beneficiaryName || it.payerName || '').trim() || '未命名';
+        const lampType = String(it.lampType || '').trim();
+        const isAncestorItem = lampType === '拔薦祖先' || rawTargetName.startsWith('拔薦祖先');
+        const yangShangName = isAncestorItem ? getYangShangNameFromTarget(rawTargetName) : '';
+        const ancestorNames = isAncestorItem
+          ? (Array.isArray(it.ancestors) && it.ancestors.length ? normalizeAncestors(it.ancestors) : extractAncestorNamesFromTarget(rawTargetName))
+          : normalizeAncestors(it.ancestors);
+        const ownerName = (isAncestorItem && yangShangName) ? yangShangName : rawTargetName;
+
+        const baseLookupItem = { ...it, targetName: ownerName };
+        const birthYearText = resolveItemBirthYear(baseLookupItem);
+        const ageText = resolveItemAgeText(baseLookupItem, birthYearText);
+        const zodiac = resolveItemZodiac(baseLookupItem, birthYearText);
+        const address = resolveItemAddress(baseLookupItem, fallbackAddress);
+        const amt = Number(it.amount) || 0;
+
+        let mergeKey = '';
+        if (isAncestorItem && yangShangName) {
+          const matchedOwner = state.members.find(m =>
+            String(m.name || '').trim() === yangShangName &&
+            (!address || address === '未填寫地址' || !String(m.address || '').trim() || String(m.address || '').trim() === address)
+          );
+          mergeKey = matchedOwner ? `mem_${matchedOwner.id}` : `person_${yangShangName}__${address}`;
+        } else if (it.key && !String(it.key).startsWith('anc_')) {
+          mergeKey = String(it.key);
+        } else if (String(it.key || '').startsWith('anc_')) {
+          const keyParts = String(it.key).split('_');
+          mergeKey = keyParts[1] ? `mem_${keyParts[1]}` : `${ownerName}__${address}`;
+        } else {
+          mergeKey = `${ownerName}__${birthYearText}__${ageText}__${zodiac}__${address}`;
+        }
+
+        return {
+          mergeKey,
+          ownerName,
+          birthYearText,
+          ageText,
+          zodiac,
+          address,
+          lampType,
+          amt,
+          ancestorNames
+        };
+      });
+
+      const map = new Map();
+      normalizedEntries.forEach(entry => {
+        if (!map.has(entry.mergeKey)) {
+          map.set(entry.mergeKey, {
+            key: entry.mergeKey,
+            targetName: entry.ownerName,
+            birthYearText: entry.birthYearText,
+            ageText: entry.ageText,
+            zodiac: entry.zodiac,
+            address: entry.address,
+            lampTypes: entry.lampType ? entry.lampType.split('、').map(s => s.trim()).filter(Boolean) : [],
+            ancestors: [...entry.ancestorNames],
+            amount: entry.amt
+          });
+        } else {
+          const existing = map.get(entry.mergeKey);
+          if (entry.lampType) {
+            entry.lampType.split('、').map(s => s.trim()).filter(Boolean).forEach(lt => {
+              if (!existing.lampTypes.includes(lt)) {
+                existing.lampTypes.push(lt);
+              }
+            });
+          }
+          entry.ancestorNames.forEach(anc => {
+            if (!existing.ancestors.includes(anc)) {
+              existing.ancestors.push(anc);
+            }
+          });
+          if (!existing.birthYearText && entry.birthYearText) {
+            existing.birthYearText = entry.birthYearText;
+          }
+          if (!existing.ageText && entry.ageText) {
+            existing.ageText = entry.ageText;
+          }
+          if (!existing.zodiac && entry.zodiac) {
+            existing.zodiac = entry.zodiac;
+          }
+          if (!existing.address && entry.address) {
+            existing.address = entry.address;
+          }
+          existing.amount += entry.amt;
+        }
+      });
+
+      return Array.from(map.values()).map(entry => ({
+        targetName: entry.targetName,
+        birthYearText: entry.birthYearText,
+        ageText: entry.ageText,
+        zodiac: entry.zodiac,
+        ancestors: entry.ancestors,
+        ancestorText: entry.ancestors.join('、'),
+        address: entry.address,
+        lampType: entry.lampTypes.join('、'),
+        amount: entry.amount
+      }));
+    }
+
+    function isNextYearTaiSuiZodiacForDate(zodiac, registerDate) {
+      const z = String(zodiac || '').trim();
+      if (!z) return false;
+      const yearMatch = String(registerDate || '').match(/\d{4}/);
+      const regYear = yearMatch ? parseInt(yearMatch[0], 10) : new Date().getFullYear();
+      const nextYear = regYear + 1;
+      const { main, clash } = getTaiSuiByGregorianYear(nextYear);
+      return z === main || z === clash;
+    }
+
+    function getReceiptTitleByItems(items) {
+      const allLampText = (items || []).map(it => String(it.lampType || '')).join('、');
+      const hasLamp = allLampText.includes('光明燈') || allLampText.includes('太歲燈');
+      if (hasLamp) {
+        return '🏮 聖靈宮點燈功德明細收據';
+      }
+      return '🏮 聖靈宮普渡法會功德明細收據';
+    }
+
+    function receiptHasAncestorItems(items) {
+      return (items || []).some(it =>
+        String(it.lampType || '').includes('拔薦祖先') ||
+        String(it.ancestorText || '').trim() !== '' ||
+        (Array.isArray(it.ancestors) && it.ancestors.length > 0)
+      );
+    }
+
+    function buildAddressOrderedRowsHtml(items, registerDate, fallbackAddress = '', showAncestorCol = false) {
+      const enriched = (items || []).map(it => {
+        const birthYearText = resolveItemBirthYear(it);
+        const ageText = String(it.ageText || '').trim() || resolveItemAgeText(it, birthYearText);
+        const zodiac = resolveItemZodiac(it, birthYearText);
+        const ancestorText = String(it.ancestorText || '').trim() || (Array.isArray(it.ancestors) ? it.ancestors.join('、') : '');
+        return {
+          ...it,
+          birthYearText,
+          ageText,
+          zodiac,
+          ancestorText,
+          address: resolveItemAddress(it, fallbackAddress)
+        };
+      });
+
+      const colSpanCount = showAncestorCol ? 8 : 7;
+      const groups = [];
+      const groupIndexByAddr = new Map();
+      enriched.forEach(it => {
+        const addr = it.address;
+        if (!groupIndexByAddr.has(addr)) {
+          groupIndexByAddr.set(addr, groups.length);
+          groups.push({ address: addr, items: [it] });
+        } else {
+          groups[groupIndexByAddr.get(addr)].items.push(it);
+        }
+      });
+
+      let serial = 0;
+      let prevAddr = null;
+      return groups.map(grp => {
+        let html = '';
+        if (grp.address !== prevAddr) {
+          html += `
+            <tr class="receipt-addr-header">
+              <td colspan="${colSpanCount}">📍 地址：${esc(grp.address)}</td>
+            </tr>
+          `;
+          prevAddr = grp.address;
+        }
+
+        html += grp.items.map(it => {
+          serial += 1;
+          const birthYearVal = String(it.birthYearText || '').trim();
+          const ageVal = String(it.ageText || '').trim();
+          const zodiacVal = String(it.zodiac || '').trim();
+          const isNextTaiSui = zodiacVal && isNextYearTaiSuiZodiacForDate(zodiacVal, registerDate);
+          const nameCellHtml = isNextTaiSui
+            ? `<strong class="taisui-zodiac-red" title="明年犯太歲／正沖生肖">${esc(it.targetName)}</strong>`
+            : `<strong>${esc(it.targetName)}</strong>`;
+          const zodiacCellHtml = zodiacVal
+            ? (isNextTaiSui
+                ? `<span class="taisui-zodiac-red" title="明年犯太歲／正沖生肖">${esc(zodiacVal)}</span>`
+                : esc(zodiacVal))
+            : '—';
+
+          const hasAncestorLamp = String(it.lampType || '').includes('拔薦祖先');
+          const ancestorDisplay = hasAncestorLamp
+            ? (it.ancestorText ? esc(it.ancestorText) : '歷代祖先')
+            : '—';
+          const ancestorCellHtml = showAncestorCol ? `<td>${ancestorDisplay}</td>` : '';
+
+          return `
+            <tr>
+              <td>${serial}</td>
+              <td>${nameCellHtml}</td>
+              <td>${esc(birthYearVal)}</td>
+              <td>${esc(ageVal)}</td>
+              <td style="text-align:center;">${zodiacCellHtml}</td>
+              ${ancestorCellHtml}
+              <td>${esc(it.lampType || '—')}</td>
+              <td style="text-align:right;">NT$ ${(Number(it.amount) || 0).toLocaleString()}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return html;
+      }).join('');
+    }
+
+    function getFilteredReceipts() {
+      const q = normalizeSearchText(document.getElementById('receiptSearch')?.value || '');
+      const filterDate = String(document.getElementById('receiptFilterDate')?.value || '').trim();
+
+      return (state.receipts || []).filter(r => {
+        if (filterDate && String(r.registerDate || '').trim() !== filterDate) return false;
+        if (!q) return true;
+        const itemNames = (r.items || []).map(it => {
+          const yr = resolveItemBirthYear(it);
+          const ag = String(it.ageText || '').trim() || resolveItemAgeText(it, yr);
+          const zd = resolveItemZodiac(it, yr);
+          const anc = Array.isArray(it.ancestors) ? it.ancestors.join(' ') : (it.ancestorText || '');
+          return `${it.targetName || it.beneficiaryName || it.payerName || ''} ${yr} ${ag} ${zd} ${anc} ${it.address || ''} ${it.lampType || ''}`;
+        }).join(' ');
+        const hay = normalizeSearchText([r.receiptNo, r.registerDate, r.familyLabel, r.address, r.note, itemNames].join(' '));
+        return hay.includes(q);
+      });
+    }
+
+    function clearReceiptFilters() {
+      const searchEl = document.getElementById('receiptSearch');
+      const dateEl = document.getElementById('receiptFilterDate');
+      if (searchEl) searchEl.value = '';
+      if (dateEl) dateEl.value = '';
+      renderReceipts();
+    }
+
+    function renderReceipts() {
+      const tbody = document.getElementById('receiptTableBody');
+      const summaryEl = document.getElementById('receiptSummaryBar');
+      if (!tbody) return;
+
+      const allReceipts = state.receipts || [];
+      const rows = getFilteredReceipts();
+      const filteredTotal = rows.reduce((sum, r) => sum + (Number(r.totalAmount) || 0), 0);
+
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="receipt-summary-chip">📄 顯示收據：${rows.length} 筆（資料庫共 ${allReceipts.length} 筆）</div>
+          <div class="receipt-summary-chip">💰 篩選收據金額合計：NT$ ${filteredTotal.toLocaleString()}</div>
+        `;
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7">尚無符合條件的點燈明細收據（於「點燈登記與管理」儲存新增點燈後會自動產生收據）</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const merged = mergeReceiptItemsByTarget(r.items || [], r.address);
+        // 點燈項目摘要：僅保留姓名與燈別
+        const summaryText = merged.map(it => `${it.targetName}（${it.lampType}）`).join('、') || '—';
+        return `
+          <tr>
+            <td><strong>${esc(r.receiptNo)}</strong></td>
+            <td>${esc(r.registerDate)}</td>
+            <td>${esc(r.familyLabel)}</td>
+            <td>${esc(r.address)}</td>
+            <td>${esc(summaryText)}</td>
+            <td><strong>NT$ ${(Number(r.totalAmount) || 0).toLocaleString()}</strong></td>
+            <td style="white-space:nowrap;">
+              <button class="btn-view" onclick="openReceiptModal('${escJs(r.id)}')">明細／列印</button>
+              <button class="btn-danger" onclick="deleteReceiptRecord('${escJs(r.id)}', '${escJs(r.receiptNo)}')">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openReceiptModal(receiptId) {
+      const r = (state.receipts || []).find(x => x.id === receiptId);
+      if (!r) return;
+      activeMemberId = null;
+
+      const mergedItems = mergeReceiptItemsByTarget(r.items || [], r.address);
+      const showAncestorCol = receiptHasAncestorItems(mergedItems);
+      const receiptTitle = getReceiptTitleByItems(mergedItems);
+      document.getElementById('memberModalTitle').textContent = `${receiptTitle.replace(/^🏮\s*/, '')} — ${r.receiptNo}`;
+
+      const rowsHtml = buildAddressOrderedRowsHtml(mergedItems, r.registerDate, r.address, showAncestorCol);
+
+      document.getElementById('memberModalBody').innerHTML = `
+        <div class="receipt-paper">
+          <div class="receipt-paper-head">
+            <div>
+              <div class="receipt-paper-title">${esc(receiptTitle)}</div>
+              <div class="receipt-meta-sub">收據編號：<strong>${esc(r.receiptNo)}</strong> ｜ 家庭群組：<strong>${esc(r.familyLabel)}</strong></div>
+            </div>
+            <div class="receipt-meta-sub" style="text-align:right;">
+              <div>登記日期：<strong>${esc(r.registerDate)}</strong></div>
+            </div>
+          </div>
+          ${r.note ? `<div class="receipt-meta-line"><strong>祈福備註：</strong>${esc(r.note)}</div>` : ''}
+          <table class="receipt-items-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">#</th>
+                <th>點燈姓名</th>
+                <th style="width:84px;">年次</th>
+                <th style="width:64px;">年齡</th>
+                <th style="width:52px;text-align:center;">生肖</th>
+                ${showAncestorCol ? '<th>祖先</th>' : ''}
+                <th>點燈項目</th>
+                <th style="width:110px;text-align:right;">功德金額</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="receipt-total-row">
+            <span>合計功德金</span>
+            <span>NT$ ${(Number(r.totalAmount) || 0).toLocaleString()}</span>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-danger" onclick="deleteReceiptRecord('${escJs(r.id)}', '${escJs(r.receiptNo)}', true)">🗑️ 刪除收據</button>
+          <button class="btn-primary" onclick="window.print()">🖨️ 列印收據</button>
+        </div>
+      `;
+
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function deleteReceiptRecord(receiptId, receiptNo, closeModalAfter = false) {
+      if (!confirm(`確定要刪除收據「${receiptNo}」嗎？`)) return;
+      state.receipts = (state.receipts || []).filter(r => r.id !== receiptId);
+      saveLocal();
+      renderReceipts();
+      if (closeModalAfter) {
+        closeMemberModal();
+      }
+      setStatus(`已刪除收據「${receiptNo}」。`);
+    }
+
+    function getFilteredLamps() {
+      const q = normalizeSearchText(document.getElementById('lampSearch')?.value || '');
+      const filterType = document.getElementById('lampFilterType')?.value || '';
+
+      return state.lamps.filter(l => {
+        if (filterType && l.lampType !== filterType) return false;
+        if (!q) return true;
+        const disp = resolveLampRowDisplay(l);
+        return normalizeSearchText([l.lampType, l.name, disp.birthYearText, disp.ageZodiacText, disp.addressText].join(' ')).includes(q);
+      });
+    }
+
+    function pruneStaleSelectedLampIds() {
+      const validIds = new Set(state.lamps.map(l => l.id));
+      Array.from(selectedLampIds).forEach(id => {
+        if (!validIds.has(id)) selectedLampIds.delete(id);
+      });
+    }
+
+    function updateLampBatchControls(filteredRows) {
+      pruneStaleSelectedLampIds();
+      const count = selectedLampIds.size;
+      const batchBtn = document.getElementById('btnBatchDeleteLamps');
+      const clearBtn = document.getElementById('btnClearSelectedLamps');
+      const selectFilteredBtn = document.getElementById('btnSelectFilteredLamps');
+      const headerCb = document.getElementById('lampSelectAllCheckbox');
+
+      if (batchBtn) {
+        batchBtn.textContent = `🗑️ 批次刪除已勾選（${count}）`;
+        batchBtn.disabled = count === 0;
+      }
+      if (clearBtn) {
+        clearBtn.disabled = count === 0;
+      }
+      if (selectFilteredBtn) {
+        selectFilteredBtn.disabled = !filteredRows || filteredRows.length === 0;
+      }
+      if (headerCb) {
+        if (!filteredRows || filteredRows.length === 0) {
+          headerCb.checked = false;
+          headerCb.indeterminate = false;
+        } else {
+          const allFilteredChecked = filteredRows.every(r => selectedLampIds.has(r.id));
+          const someFilteredChecked = filteredRows.some(r => selectedLampIds.has(r.id));
+          headerCb.checked = allFilteredChecked;
+          headerCb.indeterminate = !allFilteredChecked && someFilteredChecked;
+        }
+      }
+    }
+
+    function toggleLampRowSelection(lampId, isChecked) {
+      if (isChecked) {
+        selectedLampIds.add(lampId);
+      } else {
+        selectedLampIds.delete(lampId);
+      }
+      renderLamps();
+    }
+
+    function toggleSelectAllFilteredLamps(isChecked) {
+      const filteredRows = getFilteredLamps();
+      filteredRows.forEach(r => {
+        if (isChecked) {
+          selectedLampIds.add(r.id);
+        } else {
+          selectedLampIds.delete(r.id);
+        }
+      });
+      renderLamps();
+    }
+
+    function selectFilteredLamps() {
+      const filteredRows = getFilteredLamps();
+      if (!filteredRows.length) return;
+      filteredRows.forEach(r => selectedLampIds.add(r.id));
+      renderLamps();
+      setStatus(`已勾選目前篩選的 ${filteredRows.length} 筆點燈紀錄。`);
+    }
+
+    function clearSelectedLamps() {
+      selectedLampIds.clear();
+      renderLamps();
+      setStatus('已清除點燈名冊勾選。');
+    }
+
+    function handleBatchDeleteLamps() {
+      pruneStaleSelectedLampIds();
+      const count = selectedLampIds.size;
+      if (count === 0) {
+        alert('請先勾選要刪除的點燈紀錄。');
+        return;
+      }
+      if (!confirm(`確定要批次刪除已勾選的 ${count} 筆點燈紀錄嗎？此操作無法復原。`)) {
+        return;
+      }
+
+      const beforeCount = state.lamps.length;
+      state.lamps = state.lamps.filter(l => !selectedLampIds.has(l.id));
+      const deletedCount = beforeCount - state.lamps.length;
+      selectedLampIds.clear();
+      memberDraftLampSets = {};
+
+      saveLocal();
+      refreshAll();
+      setStatus(`已批次刪除 ${deletedCount} 筆點燈紀錄。`);
+    }
+
+    function handleDeleteLamp(id, label) {
+      if (!confirm('確定要刪除「' + label + '」的點燈紀錄嗎？')) return;
+      state.lamps = state.lamps.filter(l => l.id !== id);
+      selectedLampIds.delete(id);
+      memberDraftLampSets = {};
+      saveLocal();
+      refreshAll();
+      setStatus('已刪除點燈紀錄。');
+    }
+
+    function isRepresentativeMember(member, allMembers) {
+      const gName = normalizeSearchText(member.groupName);
+      if (!gName) return Boolean(member.isLeader);
+
+      const groupMembers = allMembers.filter(m => normalizeSearchText(m.groupName) === gName);
+      const exactGroupHead = groupMembers.find(m => normalizeSearchText(m.name) === gName);
+      if (exactGroupHead) {
+        return exactGroupHead.id === member.id;
+      }
+
+      const groupLeaders = groupMembers.filter(m => Boolean(m.isLeader));
+      if (groupLeaders.length > 0) {
+        return groupLeaders[0].id === member.id;
+      }
+
+      return groupMembers.length > 0 && groupMembers[0].id === member.id;
+    }
+
+    function getOrderedBaseMembers() {
+      const baseList = Array.isArray(state.members) ? state.members.slice() : [];
+      if (state.customMemberOrder) {
+        return baseList;
+      }
+      return baseList.sort((a, b) => {
+        const idxA = getBatchOrderIndex(a);
+        const idxB = getBatchOrderIndex(b);
+        if (idxA !== idxB) {
+          return idxA - idxB;
+        }
+        const ageDiff = getNumericAge(b) - getNumericAge(a);
+        if (ageDiff !== 0) return ageDiff;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'zh-Hant');
+      });
+    }
+
+    function getFilteredMembers() {
+      const rawQ = document.getElementById('memberSearch')?.value || '';
+      const q = normalizeSearchText(rawQ);
+      const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+      const baseList = getOrderedBaseMembers();
+      let list = baseList.slice();
+
+      if (q) {
+        const directMatches = list.filter(m => {
+          const ageText = (m.age !== '' && m.age !== undefined && m.age !== null) ? `${m.age}才 ${m.age}歲 ${m.age}` : '';
+          const ancText = normalizeAncestors(m.ancestors).join(' ');
+          const hay = normalizeSearchText([
+            m.name,
+            m.groupName,
+            m.solarBirth,
+            m.birthYearText,
+            ageText,
+            m.phone,
+            ancText,
+            m.address,
+            m.zodiac,
+            m.isLeader ? '代表人' : ''
+          ].join(' '));
+          return terms.every(term => hay.includes(term));
+        });
+
+        const matchedGroups = new Set(
+          directMatches
+            .map(m => normalizeSearchText(m.groupName))
+            .filter(Boolean)
+        );
+
+        const resultMap = new Map();
+        list.forEach(m => {
+          const g = normalizeSearchText(m.groupName);
+          if (directMatches.includes(m) || (g && matchedGroups.has(g))) {
+            resultMap.set(m.id, m);
+          }
+        });
+        list = Array.from(resultMap.values());
+      } else if (expandedGroupName) {
+        const targetGroup = normalizeSearchText(expandedGroupName);
+        list = list.filter(m => normalizeSearchText(m.groupName) === targetGroup);
+      } else if (!isShowAllMembers) {
+        list = list.filter(m => isRepresentativeMember(m, baseList));
+      }
+
+      return list;
+    }
+
+    function renderMembers() {
+      const tbody = document.getElementById('memberTableBody');
+      if (!tbody) return;
+      const baseList = getOrderedBaseMembers();
+      const rows = getFilteredMembers();
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="11">查無符合條件的信眾資料</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((m, idx) => {
+        const gTrim = String(m.groupName || '').trim();
+        const gNorm = normalizeSearchText(gTrim);
+        const isSelected = expandedGroupName && gNorm === normalizeSearchText(expandedGroupName);
+        const groupBadge = gTrim
+          ? `<button type="button" class="badge-group ${isSelected ? 'selected' : ''}" title="點擊只帶出「${esc(gTrim)}」群組全員，再點一次可收合" onclick="selectGroupFilter('${escJs(gTrim)}', this)">${esc(gTrim)}</button>`
+          : '<span style="color:#999;">無群組</span>';
+        const isRep = isRepresentativeMember(m, baseList);
+        const leaderBadge = isRep ? '<span class="badge-leader">代表人</span>' : '';
+        const ageDisplay = (m.age !== '' && m.age !== undefined && m.age !== null) ? `${m.age} 才` : '';
+        const ancestors = normalizeAncestors(m.ancestors);
+        const ancestorText = ancestors.length ? ancestors.join('、') : '—';
+        const canMoveUp = idx > 0;
+        const canMoveDown = idx < rows.length - 1;
+
+        return `<tr class="member-row ${gTrim ? 'group-highlight' : ''}"
+          data-group-norm="${esc(gNorm)}"
+          draggable="true"
+          ondragstart="onMemberRowDragStart(event, '${escJs(m.id)}')"
+          ondragover="onMemberRowDragOver(event)"
+          ondragleave="onMemberRowDragLeave(event)"
+          ondrop="onMemberRowDrop(event, '${escJs(m.id)}')"
+          ondragend="onMemberRowDragEnd(event)">
+          <td><span class="drag-handle" title="按住拖曳調整順序">⋮⋮</span></td>
+          <td>${groupBadge}</td>
+          <td><strong>${esc(m.name)}</strong>${leaderBadge}</td>
+          <td>${esc(m.title)}</td>
+          <td>${esc(m.birthYearText || '')}</td>
+          <td>${esc(ageDisplay)}</td>
+          <td>${esc(m.zodiac)}</td>
+          <td>${esc(ancestorText)}</td>
+          <td>${esc(m.phone)}</td>
+          <td>${esc(m.address)}</td>
+          <td>
+            <div class="row-action-group">
+              <button type="button" class="btn-move" title="上移" ${canMoveUp ? '' : 'disabled'} onclick="moveMemberOrder('${escJs(m.id)}', -1)">▲</button>
+              <button type="button" class="btn-move" title="下移" ${canMoveDown ? '' : 'disabled'} onclick="moveMemberOrder('${escJs(m.id)}', 1)">▼</button>
+              <button class="btn-view" onclick="openMemberViewModal('${escJs(m.id)}')">檢視</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function normalizeAgeUnitToCai(text) {
+      return String(text ?? '').replace(/(\d+)\s*歲/g, '$1 才');
+    }
+
+    function resolveLampRowDisplay(l) {
+      const lName = String(l.name || '').trim();
+      const lAddr = String(l.address || '').trim();
+      const lType = String(l.lampType || '').trim();
+      const lNote = String(l.note || '').trim();
+
+      const yangShangMatch = lNote.match(/陽上[：:]\s*([^\s）\)]+)/);
+      let yangShangName = yangShangMatch ? yangShangMatch[1].trim() : '';
+
+      // 若是拔薦祖先，且尚未抓到陽上信眾，則從 state.members 反查誰的祖先清單包含 lName
+      if (lType === '拔薦祖先' && !yangShangName && lName) {
+        const ownerByAncestor = (state.members || []).find(m => {
+          const mAncs = normalizeAncestors(m.ancestors);
+          const sameAddr = !lAddr || !String(m.address || '').trim() || String(m.address || '').trim() === lAddr;
+          return mAncs.includes(lName) && sameAddr;
+        }) || (state.members || []).find(m => normalizeAncestors(m.ancestors).includes(lName));
+
+        if (ownerByAncestor) {
+          yangShangName = String(ownerByAncestor.name || '').trim();
+        }
+      }
+
+      const ownerName = (lType === '拔薦祖先' && yangShangName) ? yangShangName : lName;
+
+      const matchedMember = (state.members || []).find(m =>
+        String(m.name || '').trim() === ownerName &&
+        (!lAddr || !String(m.address || '').trim() || String(m.address || '').trim() === lAddr)
+      ) || (state.members || []).find(m => String(m.name || '').trim() === ownerName);
+
+      const birthYearText = (lType === '拔薦祖先' && matchedMember)
+        ? (resolveMemberRocYear(matchedMember) || String(l.birthYearText || '').trim())
+        : (String(l.birthYearText || '').trim() || (matchedMember ? resolveMemberRocYear(matchedMember) : ''));
+
+      const baseAgeZodiac = (lType === '拔薦祖先' && matchedMember)
+        ? formatAgeZodiac(matchedMember.age, matchedMember.zodiac)
+        : ((l.ageZodiac && l.ageZodiac !== '拔薦祖先')
+            ? l.ageZodiac
+            : (l.lunarBirth || (matchedMember ? formatAgeZodiac(matchedMember.age, matchedMember.zodiac) : '—')));
+
+      let ageZodiacText = normalizeAgeUnitToCai(baseAgeZodiac);
+
+      if (lType === '拔薦祖先') {
+        if (!yangShangName) {
+          const sameAddrMembers = (state.members || []).filter(m =>
+            lAddr && String(m.address || '').trim() === lAddr
+          );
+          const ownerFromAnc = sameAddrMembers.find(m =>
+            normalizeAncestors(m.ancestors).includes(lName)
+          ) || sameAddrMembers[0];
+          if (ownerFromAnc) {
+            yangShangName = String(ownerFromAnc.name || '').trim();
+          }
+        }
+
+        const ancestorNames = Array.isArray(l.ancestors) && l.ancestors.length
+          ? l.ancestors.map(x => String(x || '').trim()).filter(Boolean)
+          : (lName ? [lName] : []);
+        if (ancestorNames.length > 0) {
+          const ancText = ancestorNames.join('、');
+          ageZodiacText = (ageZodiacText && ageZodiacText !== '—')
+            ? `${ageZodiacText} · 祖先：${ancText}`
+            : `祖先：${ancText}`;
+        }
+      }
+
+      const addressText = l.address || (matchedMember ? matchedMember.address : '') || '—';
+      const nameWithYearText = birthYearText ? `${ownerName} ${birthYearText}` : ownerName;
+
+      return { birthYearText, ageZodiacText, addressText, nameWithYearText };
+    }
+
+    function renderLamps() {
+      const tbody = document.getElementById('lampTableBody');
+      if (!tbody) return;
+      const rows = getFilteredLamps();
+      updateLampBatchControls(rows);
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6">尚無符合條件的點燈紀錄</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(l => {
+        const disp = resolveLampRowDisplay(l);
+        const isChecked = selectedLampIds.has(l.id);
+        const lType = String(l.lampType || '').trim();
+        const lName = String(l.name || '').trim();
+        const lAddr = String(l.address || '').trim();
+        const lNote = String(l.note || '').trim();
+
+        let displayName = lName;
+        let birthYear = disp.birthYearText;
+        let ageZodiac = disp.ageZodiacText;
+
+        if (lType === '拔薦祖先') {
+          const yangMatch = lNote.match(/陽上[：:]\s*([^\s）\)]+)/);
+          let ownerName = yangMatch ? yangMatch[1].trim() : '';
+
+          if (!ownerName && lName) {
+            const sameAddrMembers = (state.members || []).filter(m =>
+              !lAddr || String(m.address || '').trim() === lAddr
+            );
+            const ownerMember = sameAddrMembers.find(m =>
+              normalizeAncestors(m.ancestors).includes(lName)
+            ) || sameAddrMembers.find(m => m.isHead) || sameAddrMembers[0];
+
+            if (ownerMember) {
+              ownerName = String(ownerMember.name || '').trim();
+            }
+          }
+
+          if (ownerName) {
+            displayName = ownerName;
+            const ownerMember = (state.members || []).find(m =>
+              String(m.name || '').trim() === ownerName &&
+              (!lAddr || !String(m.address || '').trim() || String(m.address || '').trim() === lAddr)
+            ) || (state.members || []).find(m => String(m.name || '').trim() === ownerName);
+
+            if (ownerMember) {
+              birthYear = resolveMemberRocYear(ownerMember) || birthYear;
+              const baseAge = normalizeAgeUnitToCai(formatAgeZodiac(ownerMember.age, ownerMember.zodiac));
+              const ancList = Array.isArray(l.ancestors) && l.ancestors.length
+                ? l.ancestors.map(x => String(x || '').trim()).filter(Boolean)
+                : (lName && lName !== ownerName ? [lName] : []);
+              if (ancList.length > 0) {
+                const ancStr = ancList.join('、');
+                ageZodiac = (baseAge && baseAge !== '—') ? `${baseAge} · 祖先：${ancStr}` : `祖先：${ancStr}`;
+              }
+            }
+          }
+        }
+
+        const yearBadgeHtml = birthYear
+          ? `<span class="lamp-birth-year-sub">${esc(birthYear)}</span>`
+          : '';
+        const confirmLabel = `${lType} - ${displayName}${birthYear ? ' ' + birthYear : ''}`;
+
+        return `<tr class="${isChecked ? 'row-checked' : ''}">
+          <td><input type="checkbox" class="row-checkbox" ${isChecked ? 'checked' : ''} onchange="toggleLampRowSelection('${escJs(l.id)}', this.checked)" /></td>
+          <td>${esc(lType)}</td>
+          <td><strong>${esc(displayName)}</strong>${yearBadgeHtml}</td>
+          <td>${esc(ageZodiac)}</td>
+          <td>${esc(disp.addressText)}</td>
+          <td><button class="btn-danger" onclick="handleDeleteLamp('${escJs(l.id)}', '${escJs(confirmLabel)}')">刪除</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderWall() {
+      const grid = document.getElementById('lampWallGrid');
+      if (!grid) return;
+      if (!state.lamps.length) {
+        grid.innerHTML = '<div>目前尚無點燈座位資料</div>';
+        return;
+      }
+      grid.innerHTML = state.lamps.map(l => `
+        <div class="lamp-slot occupied">
+          <div style="font-weight:700;color:#8b261d;">${esc(l.lampCode)} · ${esc(l.lampType)}</div>
+          <div style="font-size:16px;font-weight:700;margin:4px 0;">${esc(l.name)}</div>
+          <div style="font-size:12px;color:#6b5e54;">${esc(l.note || '平安順心')}</div>
+        </div>
+      `).join('');
+    }
+
+    function refreshMemberSelectAndGroups() {
+      const hintsEl = document.getElementById('familySearchHints');
+      if (hintsEl) {
+        const hints = [];
+        state.members.forEach(m => {
+          if (m.name) hints.push(m.name);
+          if (m.phone) hints.push(m.phone);
+          if (m.groupName) hints.push(m.groupName);
+        });
+        hintsEl.innerHTML = Array.from(new Set(hints)).map(h => `<option value="${esc(h)}"></option>`).join('');
+      }
+
+      const groupsEl = document.getElementById('existingGroups');
+      if (groupsEl) {
+        const groups = Array.from(new Set(state.members.map(m => String(m.groupName || '').trim()).filter(Boolean)));
+        groupsEl.innerHTML = groups.map(g => `<option value="${esc(g)}"></option>`).join('');
+      }
+    }
+
+    function getTaiSuiByGregorianYear(year) {
+      const idx = ((year - 2020) % 12 + 12) % 12;
+      const main = ZODIACS[idx];
+      const clash = ZODIACS[(idx + 6) % 12];
+      return { main, clash };
+    }
+
+    function getGanzhiYear(year) {
+      const stems = ['庚', '辛', '壬', '癸', '甲', '乙', '丙', '丁', '戊', '己'];
+      const branches = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+      const s = stems[((year - 2020) % 10 + 10) % 10];
+      const b = branches[((year - 2020) % 12 + 12) % 12];
+      return s + b;
+    }
+
+    function renderStats() {
+      const now = new Date();
+      const rocYear = now.getFullYear() - 1911;
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+
+      const rocEl = document.getElementById('statRocDate');
+      if (rocEl) {
+        rocEl.textContent = `${rocYear}年${month}月${day}日`;
+      }
+
+      const currentLunar = getLunarYearInfo(now);
+      const currentLunarYear = currentLunar.lunarGregorianYear;
+      const nextLunarYear = currentLunarYear + 1;
+
+      const { main, clash } = getTaiSuiByGregorianYear(currentLunarYear);
+      const ganzhi = getGanzhiYear(currentLunarYear);
+      const zodiacEl = document.getElementById('statTaiSuiZodiac');
+      const taiSuiSubEl = document.getElementById('statTaiSuiSub');
+      if (zodiacEl) {
+        zodiacEl.textContent = `${clash}、${main}`;
+      }
+      if (taiSuiSubEl) {
+        taiSuiSubEl.textContent = `農曆${ganzhi}年 · 值年太歲屬${main}（正沖${clash}）`;
+      }
+
+      const nextInfo = getTaiSuiByGregorianYear(nextLunarYear);
+      const nextGanzhi = getGanzhiYear(nextLunarYear);
+      const nextZodiacEl = document.getElementById('statNextTaiSuiZodiac');
+      const nextSubEl = document.getElementById('statNextTaiSuiSub');
+      if (nextZodiacEl) {
+        nextZodiacEl.textContent = `${nextInfo.clash}、${nextInfo.main}`;
+      }
+      if (nextSubEl) {
+        nextSubEl.textContent = `農曆${nextGanzhi}年 · 值年太歲屬${nextInfo.main}（正沖${nextInfo.clash}）`;
+      }
+
+      const lunarEl = document.getElementById('statLunarDate');
+      if (lunarEl) {
+        try {
+          const formatter = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric'
+          });
+          const parts = formatter.formatToParts(now);
+          const yearName = parts.find(p => p.type === 'yearName')?.value || ganzhi;
+          const lunarMonth = parts.find(p => p.type === 'month')?.value || '';
+          const lunarDay = parts.find(p => p.type === 'day')?.value || '';
+          lunarEl.textContent = lunarMonth && lunarDay
+            ? `農曆 ${yearName}年${lunarMonth}月${lunarDay}日`
+            : `農曆 ${yearName}年`;
+        } catch (e) {
+          lunarEl.textContent = `農曆 ${ganzhi}年`;
+        }
+      }
+    }
+
+    function refreshAll() {
+      renderStats();
+      refreshMemberSelectAndGroups();
+      renderFamilyLampResults();
+      renderMembers();
+      renderLamps();
+      renderWall();
+      renderReceipts();
+    }
+
+    function exportLampsCsv() {
+      const headers = ['燈種', '姓名（含年次）', '年紀/生肖', '地址'];
+      const lines = state.lamps.map(l => {
+        const disp = resolveLampRowDisplay(l);
+        return [l.lampType, disp.nameWithYearText, disp.ageZodiacText, disp.addressText]
+          .map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"')
+          .join(',');
+      });
+      const blob = new Blob(['\ufeff' + [headers.join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, '聖靈宮點燈名冊.csv');
+    }
+
+    function exportLampsWord() {
+      const filterSelect = document.getElementById('lampFilterType');
+      const selectedLampType = filterSelect ? String(filterSelect.value || '').trim() : '';
+
+      if (!selectedLampType) {
+        alert('請先在「已點燈名冊」上方選擇「一種燈別」（例如：光明燈、太歲燈、解冤親債主或拔薦祖先），再按匯出 Word！');
+        if (filterSelect) filterSelect.focus();
+        return;
+      }
+
+      const targetLamps = (state.lamps || []).filter(
+        l => String(l.lampType || '').trim() === selectedLampType
+      );
+
+      if (!targetLamps.length) {
+        alert(`目前沒有「${selectedLampType}」的點燈紀錄可以匯出！`);
+        return;
+      }
+
+      function parseAncestorRecord(lampRec) {
+        const rawName = String(lampRec.name || '').trim();
+        const rawNote = String(lampRec.note || '').trim();
+        const rawAddr = String(lampRec.address || '').trim();
+
+        let yangShangName = '';
+        const yangMatch = rawNote.match(/陽上[：:]\s*([^\s）\)]+)/);
+        if (yangMatch) {
+          yangShangName = yangMatch[1].trim();
+        }
+
+        let ancestorNames = Array.isArray(lampRec.ancestors)
+          ? lampRec.ancestors.map(x => String(x || '').trim()).filter(Boolean)
+          : [];
+
+        if (!ancestorNames.length) {
+          const noteAncMatch = rawNote.match(/拔薦祖先[：:]\s*([^（\(；]+)/);
+          if (noteAncMatch) {
+            ancestorNames = noteAncMatch[1].split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
+          }
+        }
+
+        if (!ancestorNames.length && rawName && !rawName.startsWith('拔薦祖先')) {
+          ancestorNames = [rawName];
+        }
+
+        if (!yangShangName) {
+          const byAnc = (state.members || []).find(m => {
+            const mAncs = normalizeAncestors(m.ancestors);
+            const sameAddr = !rawAddr || !String(m.address || '').trim() || String(m.address || '').trim() === rawAddr;
+            return sameAddr && ancestorNames.some(a => mAncs.includes(a));
+          }) || (state.members || []).find(m => {
+            const mAncs = normalizeAncestors(m.ancestors);
+            return ancestorNames.some(a => mAncs.includes(a));
+          });
+
+          if (byAnc) {
+            yangShangName = String(byAnc.name || '').trim();
+          } else {
+            const byAddr = (state.members || []).find(m =>
+              rawAddr && String(m.address || '').trim() === rawAddr
+            );
+            if (byAddr) yangShangName = String(byAddr.name || '').trim();
+          }
+        }
+
+        return {
+          ancestorNames,
+          yangShangName: yangShangName || rawName || '信眾'
+        };
+      }
+
+      const enrichedLamps = targetLamps.map(l => {
+        const lType = String(l.lampType || '').trim();
+        const lName = String(l.name || '').trim();
+        const lAddr = String(l.address || '').trim();
+        const lNote = String(l.note || '').trim();
+
+        let ancestorNames = [];
+        let personName = lName;
+
+        if (lType === '拔薦祖先') {
+          const parsedAnc = parseAncestorRecord(l);
+          ancestorNames = parsedAnc.ancestorNames;
+          personName = parsedAnc.yangShangName;
+        } else {
+          const yangMatch = lNote.match(/陽上[：:]\s*([^\s）\)]+)/);
+          if (yangMatch) personName = yangMatch[1].trim();
+        }
+
+        const matchedMember = (state.members || []).find(m =>
+          String(m.name || '').trim() === personName &&
+          (!lAddr || !String(m.address || '').trim() || String(m.address || '').trim() === lAddr)
+        ) || (state.members || []).find(m => String(m.name || '').trim() === personName);
+
+        const singleAddr = lAddr || (matchedMember ? String(matchedMember.address || '').trim() : '') || '未填寫地址';
+
+        let ageNum = '';
+        if (matchedMember && matchedMember.age !== '' && matchedMember.age !== undefined && matchedMember.age !== null) {
+          ageNum = String(matchedMember.age).replace(/\D/g, '');
+        } else if (l.age !== '' && l.age !== undefined && l.age !== null) {
+          ageNum = String(l.age).replace(/\D/g, '');
+        } else {
+          const ageMatch = String(l.ageZodiac || '').match(/(\d+)\s*[才歲]/);
+          if (ageMatch) ageNum = ageMatch[1];
+        }
+
+        if (lType === '拔薦祖先' && ancestorNames.length === 0 && matchedMember) {
+          ancestorNames = normalizeAncestors(matchedMember.ancestors);
+        }
+
+        const groupName = matchedMember ? String(matchedMember.groupName || '').trim() : '';
+        const groupLeader = groupName
+          ? (state.members || []).find(m => normalizeSearchText(m.groupName) === normalizeSearchText(groupName) && m.isLeader)
+          : null;
+
+        return {
+          lType,
+          personName,
+          ancestorNames,
+          ageNum,
+          singleAddr,
+          groupName,
+          leaderId: groupLeader ? groupLeader.id : (matchedMember?.isLeader ? matchedMember.id : '')
+        };
+      });
+
+      const addrLeaderIdsMap = new Map();
+      enrichedLamps.forEach(item => {
+        if (!item.leaderId) return;
+        const addrKey = normalizeSearchText(item.singleAddr) || '未填寫地址';
+        if (!addrLeaderIdsMap.has(addrKey)) addrLeaderIdsMap.set(addrKey, new Set());
+        addrLeaderIdsMap.get(addrKey).add(item.leaderId);
+      });
+
+      const householdMap = new Map();
+
+      enrichedLamps.forEach(item => {
+        const addrKey = normalizeSearchText(item.singleAddr) || '未填寫地址';
+        const groupKey = normalizeSearchText(item.groupName);
+        const hasMultiLeadersAtAddr = (addrLeaderIdsMap.get(addrKey)?.size || 0) >= 2;
+
+        let hhKey = '';
+        if (item.leaderId && hasMultiLeadersAtAddr) {
+          hhKey = `LEADER_${item.leaderId}__ADDR_${addrKey}`;
+        } else if (groupKey) {
+          hhKey = `GROUP_${groupKey}__ADDR_${addrKey}`;
+        } else {
+          hhKey = `ADDR_${addrKey}`;
+        }
+
+        if (!householdMap.has(hhKey)) {
+          householdMap.set(hhKey, {
+            address: item.singleAddr,
+            members: []
+          });
+        }
+
+        const group = householdMap.get(hhKey);
+        const existingPerson = group.members.find(m => m.name === item.personName);
+        if (!existingPerson) {
+          group.members.push({
+            name: item.personName,
+            ageNum: item.ageNum,
+            ancestors: [...item.ancestorNames]
+          });
+        } else {
+          if (!existingPerson.ageNum && item.ageNum) existingPerson.ageNum = item.ageNum;
+          item.ancestorNames.forEach(a => {
+            if (!existingPerson.ancestors.includes(a)) existingPerson.ancestors.push(a);
+          });
+        }
+      });
+
+      let bodyHtml = '';
+      let exportedCount = 0;
+
+      if (selectedLampType === '拔薦祖先') {
+        const ancestorEntries = [];
+
+        householdMap.forEach(group => {
+          group.members.forEach(m => {
+            ancestorEntries.push({
+              address: group.address,
+              personName: m.name,
+              ageNum: m.ageNum,
+              ancestors: m.ancestors || []
+            });
+          });
+        });
+
+        ancestorEntries.sort((a, b) => (parseInt(b.ageNum, 10) || -1) - (parseInt(a.ageNum, 10) || -1));
+        exportedCount = ancestorEntries.length;
+
+        ancestorEntries.forEach(entry => {
+          const ancLine = entry.ancestors.length ? entry.ancestors.join('、') : '歷代祖先';
+          const yangLine = `陽上 ${entry.personName}`;
+          bodyHtml += `
+            <div style="margin-bottom: 0; padding: 0; page-break-inside: avoid; font-family: '標楷體', 'DFKai-SB', serif; font-size: 12pt; line-height: 1.5;">
+              <div>${esc(entry.address)}</div>
+              <div>${esc(ancLine)}</div>
+              <div>${esc(yangLine)}</div>
+            </div>
+          `;
+        });
+      } else {
+        exportedCount = householdMap.size;
+        householdMap.forEach(group => {
+          group.members.sort((a, b) => (parseInt(b.ageNum, 10) || -1) - (parseInt(a.ageNum, 10) || -1));
+
+          let detailLinesHtml = '';
+          for (let i = 0; i < group.members.length; i += 3) {
+            const chunk = group.members.slice(i, i + 3);
+            const lineText = chunk.map(m => {
+              const ageStr = m.ageNum ? `${m.ageNum}才` : '';
+              return ageStr ? `${esc(m.name)} ${esc(ageStr)}` : esc(m.name);
+            }).join('  ');
+            detailLinesHtml += `<div>${lineText}</div>`;
+          }
+
+          bodyHtml += `
+            <div style="margin-bottom: 0; padding: 0; page-break-inside: avoid; font-family: '標楷體', 'DFKai-SB', serif; font-size: 12pt; line-height: 1.5;">
+              <div>${esc(group.address)}</div>
+              ${detailLinesHtml}
+            </div>
+          `;
+        });
+      }
+
+      const fullHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office'
+              xmlns:w='urn:schemas-microsoft-com:office:word'
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset="utf-8">
+          <title>聖靈宮${esc(selectedLampType)}名冊</title>
+          <style>
+            @page Section1 {
+              size: 29.7cm 42.0cm;
+              mso-page-orientation: portrait;
+              margin: 2cm 2cm 2cm 2cm;
+            }
+            div.Section1 {
+              page: Section1;
+            }
+            body {
+              font-family: '標楷體', 'DFKai-SB', serif;
+              font-size: 12pt;
+              margin: 0;
+              padding: 0;
+            }
+            div {
+              margin: 0;
+              padding: 0;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="Section1">
+            ${bodyHtml}
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword;charset=utf-8;' });
+      const today = new Date();
+      const rocDate = `${today.getFullYear() - 1911}年${today.getMonth() + 1}月${today.getDate()}日`;
+      downloadBlob(blob, `聖靈宮${selectedLampType}名冊_A3_${rocDate}.doc`);
+      setStatus(`已匯出 A3 Word「${selectedLampType}」名冊（共 ${exportedCount} 筆／${householdMap.size} 戶）。`);
+    }
+
+    function backupAllJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+      downloadBlob(blob, '聖靈宮宮務資料備份_' + new Date().toISOString().slice(0, 10) + '.json');
+    }
+
+    function restoreAllJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.members) || !Array.isArray(parsed.lamps)) {
+            alert('備份檔案格式不正確。');
+            return;
+          }
+          state = {
+            members: parsed.members.map(m => ({
+              ...m,
+              ancestors: normalizeAncestors(m.ancestors)
+            })),
+            lamps: parsed.lamps,
+            receipts: normalizeReceipts(parsed.receipts),
+            lampPrices: normalizeLampPrices(parsed.lampPrices),
+            seededBatchImport: true,
+            batchImportPacks: Array.isArray(parsed.batchImportPacks) ? parsed.batchImportPacks.slice() : ['BATCH_IMPORT_V1', BATCH_IMPORT_V2_KEY],
+            customMemberOrder: Boolean(parsed.customMemberOrder),
+            deletedMemberIds: Array.isArray(parsed.deletedMemberIds) ? parsed.deletedMemberIds.slice() : []
+          };
+          selectedLampIds.clear();
+          memberDraftLampSets = {};
+          expandedGroupName = '';
+          isShowAllMembers = false;
+          updateRosterControlsUI();
+          saveLocal();
+          refreshAll();
+          setStatus('已從備份檔還原全部資料（含點燈價格、收據資料庫與自訂排序）。');
+        } catch (err) {
+          alert('讀取備份檔失敗：' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escJs(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+    window.addEventListener('load', scrollToTop);
+  </script>
+</body>
+</html>
