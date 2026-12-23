@@ -644,6 +644,34 @@
       font-weight: 600;
       color: var(--muted);
     }
+
+    /* 燈牆分區與座位樣式 */
+    .lamp-zone {
+      margin-bottom: 24px;
+    }
+    .lamp-zone:last-child {
+      margin-bottom: 0;
+    }
+    .lamp-zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      background: #f9efe1;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+    }
+    .lamp-zone-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .lamp-zone-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
     .lamp-wall {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -665,7 +693,7 @@
       margin-bottom: 12px;
     }
 
-    /* 收據資料庫摘要列與列印樣式（放大字體、不鎖定紙張與方向） */
+    /* 收據資料庫摘要列與列印樣式 */
     .receipt-summary-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1210,7 +1238,6 @@
 
 <script>
 (function () {
-  // 請將下方密碼修改為您自己的管理密碼
   const REQUIRED_PASSWORD = "16888";
   const STORAGE_KEY = "shengling_temple_unlocked_session";
 
@@ -1244,7 +1271,6 @@
     }
   }
 
-  // 供系統內「鎖定畫面」按鈕呼叫
   window.lockTempleSystem = function () {
     setUnlockedState(false);
   };
@@ -1543,8 +1569,8 @@
 
     <div id="tab-wall" class="panel">
       <div class="card">
-        <h2>燈牆座位一覽</h2>
-        <div class="lamp-wall" id="lampWallGrid"></div>
+        <h2>燈牆座位一覽（依同燈種分區，各區依序編號）</h2>
+        <div id="lampWallGrid"></div>
       </div>
     </div>
 
@@ -1597,6 +1623,12 @@
     const ZODIACS = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
     const EARTHLY_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
     const LAMP_TYPES = ['光明燈', '太歲燈', '解冤親債主', '拔薦祖先'];
+    const LAMP_PREFIX_MAP = {
+      '光明燈': '光',
+      '太歲燈': '太',
+      '解冤親債主': '冤',
+      '拔薦祖先': '祖'
+    };
     const DEFAULT_LAMP_PRICES = {
       '光明燈': 600,
       '太歲燈': 600,
@@ -1631,18 +1663,12 @@
       { id: 'M_YANG_TAINAN_01', name: '楊易寰', title: '信士', groupName: '楊易寰', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台南市安南區安富二街90號11樓之5' },
       { id: 'M_YANG_TAINAN_02', name: '李可心', title: '信女', groupName: '楊宜勳', isLeader: false, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台南市安南區安富二街90號11樓之5' },
       { id: 'M_YANG_HEMEI_02', name: '陳英慈', title: '信女', groupName: '楊雁宇', isLeader: false, solarBirth: '', birthYearText: '民國89年', age: 27, zodiac: '龍', phone: '', ancestors: [], address: '彰化市和美鎮東發路250巷26號' },
-
-      // 第1戶：戶長 王辰豪
       { id: 'M_WANG_CH_01', name: '王辰豪', title: '信士', groupName: '王辰豪', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '新北市蘆洲區光榮路120巷31號' },
       { id: 'M_WANG_CH_02', name: '王伯誠', title: '信士', groupName: '王辰豪', isLeader: false, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '新北市三重區三賢街61號8樓' },
       { id: 'M_WANG_CH_03', name: '方若安', title: '信女', groupName: '王辰豪', isLeader: false, solarBirth: '', birthYearText: '民國85年', age: 31, zodiac: '鼠', phone: '', ancestors: [], address: '台北市萬華區長順街107巷6號4樓' },
-
-      // 第2戶：戶長 梁志安
       { id: 'M_LIANG_ZA_01', name: '李小慧', title: '信女', groupName: '梁志安', isLeader: false, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '香港九龍灣麗晶花園16座7樓H室' },
       { id: 'M_LIANG_ZA_02', name: '蔡兆德', title: '信士', groupName: '梁志安', isLeader: false, solarBirth: '', birthYearText: '民國61年', age: 55, zodiac: '鼠', phone: '', ancestors: [], address: '香港九龍灣麗晶花園16座7樓H室' },
       { id: 'M_LIANG_ZA_03', name: '梁志安', title: '信士', groupName: '梁志安', isLeader: true, solarBirth: '', birthYearText: '民國55年', age: 61, zodiac: '馬', phone: '', ancestors: [], address: '香港新界天水圍天晴邨晴碧樓3-721室' },
-
-      // 第3戶：戶長 李素真
       { id: 'M_LI_SZ_01', name: '李素真', title: '信女', groupName: '李素真', isLeader: true, solarBirth: '', birthYearText: '民國45年', age: 71, zodiac: '猴', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
       { id: 'M_LI_SZ_02', name: '林勝敏', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國43年', age: 73, zodiac: '馬', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
       { id: 'M_LI_SZ_03', name: '林雅慧', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國78年', age: 38, zodiac: '蛇', phone: '', ancestors: [], address: '台北市汀洲路4段37號4樓' },
@@ -1653,24 +1679,16 @@
       { id: 'M_LI_SZ_08', name: '曾筠淮', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國70年', age: 46, zodiac: '雞', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
       { id: 'M_LI_SZ_09', name: '林雅婷', title: '信女', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國73年', age: 43, zodiac: '鼠', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
       { id: 'M_LI_SZ_10', name: '曾禹棋', title: '信士', groupName: '李素真', isLeader: false, solarBirth: '', birthYearText: '民國111年', age: 5, zodiac: '虎', phone: '', ancestors: [], address: '新北市新店區中央路165號8樓之2' },
-
-      // 第4戶：戶長 康巧薇
       { id: 'M_KANG_QW_01', name: '江孟庭', title: '信女', groupName: '康巧薇', isLeader: false, solarBirth: '', birthYearText: '民國62年', age: 54, zodiac: '牛', phone: '', ancestors: [], address: '新北市樹林區長壽街28巷15號1樓' },
       { id: 'M_KANG_QW_02', name: '康巧薇', title: '信女', groupName: '康巧薇', isLeader: true, solarBirth: '', birthYearText: '民國84年', age: 32, zodiac: '豬', phone: '', ancestors: [], address: '台北市北投區中央北路三段92巷5號4樓' },
-
-      // 第5戶：戶長 陳璵安
       { id: 'M_CHEN_YA_01', name: '陳璵安', title: '信女', groupName: '陳璵安', isLeader: true, solarBirth: '', birthYearText: '民國52年', age: 64, zodiac: '兔', phone: '', ancestors: [], address: '新北市板橋區民生路一段27號1樓' },
       { id: 'M_CHEN_YA_02', name: '郭泰延', title: '信士', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國81年', age: 35, zodiac: '猴', phone: '', ancestors: [], address: '新北市板橋區民生路一段27號1樓' },
       { id: 'M_CHEN_YA_03', name: '楊錦', title: '信女', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國28年', age: 88, zodiac: '兔', phone: '', ancestors: [], address: '新北市板橋區民生路一段9號1樓' },
       { id: 'M_CHEN_YA_04', name: '郭芯喬', title: '信女', groupName: '陳璵安', isLeader: false, solarBirth: '', birthYearText: '民國79年', age: 37, zodiac: '馬', phone: '', ancestors: [], address: '新北市板橋區民生路一段9號1樓' },
-
-      // 第6戶：戶長 連玉琴
       { id: 'M_LIAN_YQ_01', name: '連玉琴', title: '信女', groupName: '連玉琴', isLeader: true, solarBirth: '', birthYearText: '民國60年', age: 56, zodiac: '豬', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄9-3號4樓' },
       { id: 'M_LIAN_YQ_02', name: '王雅柔', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國87年', age: 29, zodiac: '虎', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄9-3號4樓' },
       { id: 'M_LIAN_YQ_03', name: '王怡淳', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國85年', age: 31, zodiac: '鼠', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄5-3號4樓' },
       { id: 'M_LIAN_YQ_04', name: '吳甄品', title: '信女', groupName: '連玉琴', isLeader: false, solarBirth: '', birthYearText: '民國107年', age: 9, zodiac: '狗', phone: '', ancestors: [], address: '新北市板橋區雙十路2段46巷22弄5-3號4樓' },
-
-      // 第7戶：戶長 王建甫
       { id: 'M_WANG_JF_01', name: '王建甫', title: '信士', groupName: '王建甫', isLeader: true, solarBirth: '', birthYearText: '民國74年', age: 42, zodiac: '牛', phone: '', ancestors: ['王家祖先'], address: '新北市中和區中原二街75號2樓' },
       { id: 'M_WANG_JF_02', name: '黃宥嫺', title: '信女', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國72年', age: 44, zodiac: '豬', phone: '', ancestors: ['黃伯曜'], address: '新北市中和區中原二街75號2樓' },
       { id: 'M_WANG_JF_03', name: '王秉豪', title: '信士', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國100年', age: 16, zodiac: '兔', phone: '', ancestors: [], address: '新北市中和區中原二街75號2樓' },
@@ -1679,8 +1697,6 @@
       { id: 'M_WANG_JF_06', name: '菜霸子股份有限公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '民國96年', age: 20, zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
       { id: 'M_WANG_JF_07', name: '宏鑫國際投資有公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
       { id: 'M_WANG_JF_08', name: '三甫國際有限公司', title: '商號', groupName: '王建甫', isLeader: false, solarBirth: '', birthYearText: '', age: '', zodiac: '', phone: '', ancestors: [], address: '新北市板橋區大觀路一段28巷126號,126-1號,126-2號' },
-
-      // 第8戶：戶長 胡安安
       { id: 'M_HU_AA_01', name: '胡黃美惠', title: '信女', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國31年', age: 85, zodiac: '馬', phone: '', ancestors: [], address: '嘉義縣朴子市新庄里41號' },
       { id: 'M_HU_AA_02', name: '胡基旺', title: '信士', groupName: '胡安安', isLeader: false, solarBirth: '', birthYearText: '民國53年', age: 63, zodiac: '龍', phone: '', ancestors: ['胡水武'], address: '嘉義縣朴子市新庄里41號' },
       { id: 'M_HU_AA_03', name: '胡安安', title: '信女', groupName: '胡安安', isLeader: true, solarBirth: '', birthYearText: '民國60年', age: 56, zodiac: '豬', phone: '', ancestors: [], address: '新北市五股區水碓一路29號' },
@@ -1709,6 +1725,11 @@
     let memberDraftLampSets = {};
     let selectedLampIds = new Set();
     let draggedMemberId = null;
+
+    function getLampPrefix(lampType) {
+      const t = String(lampType || '').trim();
+      return LAMP_PREFIX_MAP[t] || (t ? t.charAt(0) : '燈');
+    }
 
     function setCloudSyncStatus(text, isError = false) {
       const el = document.getElementById('cloudSyncStatus');
@@ -3695,10 +3716,11 @@
 
           added.forEach(lampType => {
             const unitPrice = Number(state.lampPrices[lampType] ?? DEFAULT_LAMP_PRICES[lampType] ?? 0);
+            const prefix = getLampPrefix(lampType);
 
             if (lampType === '拔薦祖先' && ownAncestors.length > 0) {
               ownAncestors.forEach((ancName, ancIdx) => {
-                const code = `${lampType.slice(0, 1)}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
+                const code = `${prefix}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
                 const noteParts = [`拔薦祖先：${ancName}（陽上：${m.name}）`];
                 if (sharedNote) noteParts.push(sharedNote);
 
@@ -3728,7 +3750,7 @@
                 changeLogs.push(`${m.name}新增${lampType}（${ancName}·${code}）`);
               });
             } else {
-              const code = `${lampType.slice(0, 1)}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
+              const code = `${prefix}-${String(state.lamps.length + entriesToAdd.length + 1).padStart(3, '0')}`;
               const noteParts = [];
               if (lampType === '拔薦祖先') {
                 noteParts.push(`拔薦祖先（陽上：${m.name}）`);
@@ -4203,7 +4225,6 @@
 
       tbody.innerHTML = rows.map(r => {
         const merged = mergeReceiptItemsByTarget(r.items || [], r.address);
-        // 點燈項目摘要：僅保留姓名與燈別
         const summaryText = merged.map(it => `${it.targetName}（${it.lampType}）`).join('、') || '—';
         return `
           <tr>
@@ -4555,7 +4576,6 @@
       const yangShangMatch = lNote.match(/陽上[：:]\s*([^\s）\)]+)/);
       let yangShangName = yangShangMatch ? yangShangMatch[1].trim() : '';
 
-      // 若是拔薦祖先，且尚未抓到陽上信眾，則從 state.members 反查誰的祖先清單包含 lName
       if (lType === '拔薦祖先' && !yangShangName && lName) {
         const ownerByAncestor = (state.members || []).find(m => {
           const mAncs = normalizeAncestors(m.ancestors);
@@ -4695,19 +4715,53 @@
     }
 
     function renderWall() {
-      const grid = document.getElementById('lampWallGrid');
-      if (!grid) return;
+      const container = document.getElementById('lampWallGrid');
+      if (!container) return;
       if (!state.lamps.length) {
-        grid.innerHTML = '<div>目前尚無點燈座位資料</div>';
+        container.innerHTML = '<div class="lamp-wall"><div>目前尚無點燈座位資料</div></div>';
         return;
       }
-      grid.innerHTML = state.lamps.map(l => `
-        <div class="lamp-slot occupied">
-          <div style="font-weight:700;color:#8b261d;">${esc(l.lampCode)} · ${esc(l.lampType)}</div>
-          <div style="font-size:16px;font-weight:700;margin:4px 0;">${esc(l.name)}</div>
-          <div style="font-size:12px;color:#6b5e54;">${esc(l.note || '平安順心')}</div>
-        </div>
-      `).join('');
+
+      // 1. 依燈種分群
+      const groups = new Map();
+      state.lamps.forEach(l => {
+        const type = String(l.lampType || '其他').trim() || '其他';
+        if (!groups.has(type)) groups.set(type, []);
+        groups.get(type).push(l);
+      });
+
+      // 2. 依 LAMP_TYPES 順序排列，其餘燈種補在最後
+      const orderedTypes = [
+        ...LAMP_TYPES.filter(t => groups.has(t)),
+        ...Array.from(groups.keys()).filter(t => !LAMP_TYPES.includes(t))
+      ];
+
+      // 3. 各燈種獨立成區，並各自從 001 開始編號
+      container.innerHTML = orderedTypes.map(type => {
+        const list = groups.get(type) || [];
+        const prefix = getLampPrefix(type);
+
+        const cardsHtml = list.map((l, idx) => {
+          const seqCode = `${prefix}-${String(idx + 1).padStart(3, '0')}`;
+          return `
+            <div class="lamp-slot occupied">
+              <div style="font-weight:700;color:#8b261d;">${esc(seqCode)} · ${esc(type)}</div>
+              <div style="font-size:16px;font-weight:700;margin:4px 0;">${esc(l.name)}</div>
+              <div style="font-size:12px;color:#6b5e54;">${esc(l.note || '平安順心')}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="lamp-zone">
+            <div class="lamp-zone-header">
+              <span class="lamp-zone-title">${esc(type)}區</span>
+              <span class="lamp-zone-count">共 ${list.length} 盞</span>
+            </div>
+            <div class="lamp-wall">${cardsHtml}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     function refreshMemberSelectAndGroups() {
