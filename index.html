@@ -1305,6 +1305,7 @@
       <div class="top-actions">
         <button class="btn-light" onclick="exportLampsCsv()">📥 匯出點燈名冊 (CSV)</button>
         <button class="btn-light" onclick="exportLampsWord()">📄 匯出點燈名冊 (Word)</button>
+        <button class="btn-light" onclick="exportLampWallByTypeExcel()">📊 匯出燈牆座位 (Excel)</button>
         <button class="btn-light" onclick="backupAllJson()">💾 備份全部資料</button>
         <button class="btn-light" onclick="document.getElementById('restoreFile').click()">📂 還原資料</button>
         <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreAllJson(event)" />
@@ -4722,7 +4723,6 @@
         return;
       }
 
-      // 1. 依燈種分群
       const groups = new Map();
       state.lamps.forEach(l => {
         const type = String(l.lampType || '其他').trim() || '其他';
@@ -4730,13 +4730,11 @@
         groups.get(type).push(l);
       });
 
-      // 2. 依 LAMP_TYPES 順序排列，其餘燈種補在最後
       const orderedTypes = [
         ...LAMP_TYPES.filter(t => groups.has(t)),
         ...Array.from(groups.keys()).filter(t => !LAMP_TYPES.includes(t))
       ];
 
-      // 3. 各燈種獨立成區，並各自從 001 開始編號
       container.innerHTML = orderedTypes.map(type => {
         const list = groups.get(type) || [];
         const prefix = getLampPrefix(type);
@@ -4876,6 +4874,128 @@
       });
       const blob = new Blob(['\ufeff' + [headers.join(','), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       downloadBlob(blob, '聖靈宮點燈名冊.csv');
+    }
+
+    function exportLampWallByTypeExcel() {
+      const filterSelect = document.getElementById('lampFilterType');
+      const selectedType = filterSelect ? String(filterSelect.value || '').trim() : '';
+
+      const sourceLamps = selectedType
+        ? (state.lamps || []).filter(l => String(l.lampType || '').trim() === selectedType)
+        : (state.lamps || []);
+
+      if (!sourceLamps.length) {
+        alert(selectedType
+          ? `目前沒有「${selectedType}」的燈牆座位資料可以匯出。`
+          : '目前尚無燈牆座位資料可以匯出。');
+        return;
+      }
+
+      const groups = new Map();
+      sourceLamps.forEach(l => {
+        const type = String(l.lampType || '其他').trim() || '其他';
+        if (!groups.has(type)) groups.set(type, []);
+        groups.get(type).push(l);
+      });
+
+      const orderedTypes = [
+        ...LAMP_TYPES.filter(t => groups.has(t)),
+        ...Array.from(groups.keys()).filter(t => !LAMP_TYPES.includes(t))
+      ];
+
+      const COLS_PER_ROW = 5;
+      let rowsHtml = '';
+
+      orderedTypes.forEach(type => {
+        const list = groups.get(type) || [];
+        const prefix = getLampPrefix(type);
+
+        rowsHtml += `
+          <tr>
+            <td class="zone-header" colspan="${COLS_PER_ROW}">
+              ${esc(type)}區（共 ${list.length} 盞）
+            </td>
+          </tr>
+        `;
+
+        for (let i = 0; i < list.length; i += COLS_PER_ROW) {
+          rowsHtml += '<tr>';
+          for (let j = 0; j < COLS_PER_ROW; j++) {
+            const item = list[i + j];
+            if (item) {
+              const seqCode = `${prefix}-${String(i + j + 1).padStart(3, '0')}`;
+              const lampLine = `${seqCode} · ${type}`;
+              const nameLine = String(item.name || '').trim() || '—';
+              rowsHtml += `
+                <td class="seat-cell">
+                  ${esc(lampLine)}<br style="mso-data-placement:same-cell;"><strong>${esc(nameLine)}</strong>
+                </td>
+              `;
+            } else {
+              rowsHtml += '<td class="seat-cell empty-cell"></td>';
+            }
+          }
+          rowsHtml += '</tr>';
+        }
+
+        rowsHtml += `<tr><td class="spacer" colspan="${COLS_PER_ROW}"></td></tr>`;
+      });
+
+      const fullHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <style>
+            table {
+              border-collapse: collapse;
+              font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            }
+            .zone-header {
+              background-color: #f6e7cf;
+              color: #681912;
+              font-size: 13pt;
+              font-weight: bold;
+              padding: 8px 10px;
+              border: 1px solid #c58f36;
+              text-align: left;
+            }
+            .seat-cell {
+              border: 1px solid #c58f36;
+              background-color: #fff6e5;
+              color: #2b211a;
+              padding: 10px 12px;
+              text-align: center;
+              vertical-align: middle;
+              width: 150px;
+              font-size: 11pt;
+              mso-number-format: "\\@";
+              white-space: normal;
+            }
+            .empty-cell {
+              background-color: #faf6ee;
+            }
+            .spacer {
+              height: 12px;
+              border: none;
+            }
+          </style>
+        </head>
+        <body>
+          <table>
+            ${rowsHtml}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + fullHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}${String(today.getDate()).padStart(2, '0')}`;
+      const suffix = selectedType ? `_${selectedType}` : '_依燈別';
+      downloadBlob(blob, `聖靈宮_燈牆座位${suffix}_${dateStr}.xls`);
+      setStatus(`已匯出燈牆座位 Excel（${selectedType || '全部燈別'}，共 ${sourceLamps.length} 盞，單格第一行燈別、第二行姓名）。`);
     }
 
     function exportLampsWord() {
